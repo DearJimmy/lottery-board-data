@@ -1,135 +1,23 @@
 import json
 import os
+import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 import requests
 
 TZ_TW = timezone(timedelta(hours=8))
 OUTPUT_PATH = "lottery.json"
-API_BASE = "https://api.taiwanlottery.com/TLCAPIWeB/Lottery"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept": "application/json",
+    "User-Agent": "Mozilla/5.0 (compatible; LotteryBoardSync/1.0)",
+    "Accept": "application/json, application/rss+xml, application/xml, text/xml, */*",
 }
 
 
 def split_jackpot(amount: int | float | None) -> dict:
-    """將總金額（元）拆成億位數（2碼）與尾數（8碼）供翻牌機顯示。"""
-    val = int(amount or 0)
+    val = max(0, int(amount or 0))
     billions = val // 100_000_000
     tail = val % 100_000_000
-    return {
-        "billions": f"{billions:02d}",
-        "tail": f"{tail:08d}",
-    }
-
-
-def fmt_date(iso_str: str | None) -> str:
-    if not iso_str:
-        return datetime.now(TZ_TW).strftime("%Y-%m-%d")
-    return str(iso_str)[:10]
-
-
-def fetch_json(endpoint: str, params: dict | None = None) -> dict | None:
-    url = f"{API_BASE}/{endpoint}"
-    try:
-        resp = requests.get(url, params=params, headers=HEADERS, timeout=20)
-        resp.raise_for_status()
-        return resp.json()
-    except Exception as exc:
-        print(f"[WARN] Failed {endpoint}: {exc}")
-        return None
-
-
-def parse_taiwan_lottery() -> dict | None:
-    now_tw = datetime.now(TZ_TW)
-    # 抓取當月與上個月（避免月初還沒開獎時抓不到上一期）
-    months = [
-        now_tw.strftime("%Y-%m"),
-        (now_tw.replace(day=1) - timedelta(days=1)).strftime("%Y-%m"),
-    ]
-
-    def get_latest(endpoint: str, list_key: str) -> dict | None:
-        for m in months:
-            data = fetch_json(endpoint, {"period": "", "month": m, "pageNum": 1, "pageSize": 5})
-            if not data or data.get("rtCode") != 0:
-                continue
-            items = (data.get("content") or {}).get(list_key) or []
-            if items:
-                return items[0]
-        return None
-
-    # 1. 威力彩 (SuperLotto638)
-    power_item = get_latest("SuperLotto638Result", "superLotto638Res")
-    # 2. 大樂透 (Lotto649)
-    lotto_item = get_latest("Lotto649Result", "lotto649Res")
-    # 3. 3星彩 (3D)
-    star3_item = get_latest("3DResult", "lotto3DRes")
-    # 4. 4星彩 (4D)
-    star4_item = get_latest("4DResult", "lotto4DRes")
-    # 5. 今彩539 (Daily539)
-    daily_item = get_latest("Daily539Result", "daily539Res")
-
-    if not all([power_item, lotto_item, star3_item, star4_item, daily_item]):
-        print("[WARN] Missing one or more game results from official API.")
-        return None
-
-    # 頭獎金額（優先使用官方總金額/累積金額欄位，若無則帶入 0）
-    power_jackpot = power_item.get("jackpotAssign") or power_item.get("super638JackpotAssign", {}).get("prize") or 0
-    lotto_jackpot = lotto_item.get("jackpotAssign") or lotto_item.get("lotto649JackpotAssign", {}).get("prize") or 0
-
-    def pad2(nums: list) -> list[str]:
-        return [f"{int(n):02d}" for n in nums]
-
-    def pad1(nums: list) -> list[str]:
-        return [str(int(n)) for n in nums]
-
-    p_nums = power_item.get("drawNumberAppear") or power_item.get("drawNumberSize") or []
-    l_nums = lotto_item.get("drawNumberAppear") or lotto_item.get("drawNumberSize") or []
-    s3_nums = star3_item.get("drawNumberAppear") or []
-    s4_nums = star4_item.get("drawNumberAppear") or []
-    d539_nums = daily_item.get("drawNumberAppear") or daily_item.get("drawNumberSize") or []
-
-    if len(p_nums) < 7 or len(l_nums) < 7 or len(s3_nums) < 3 or len(s4_nums) < 4 or len(d539_nums) < 5:
-        print("[WARN] Unexpected number array lengths from official API.")
-        return None
-
-    return {
-        "updated_at": now_tw.isoformat(),
-        "source": "Taiwan Lottery Official API",
-        "jackpots": {
-            "power": split_jackpot(power_jackpot if isinstance(power_jackpot, (int, float)) else 0),
-            "lotto": split_jackpot(lotto_jackpot if isinstance(lotto_jackpot, (int, float)) else 0),
-        },
-        "draws": {
-            "power": {
-                "period": str(power_item.get("period", "")),
-                "date": fmt_date(power_item.get("lotteryDate")),
-                "numbers": pad2(p_nums[:6]),
-                "special": f"{int(p_nums[6]):02d}",
-            },
-            "lotto": {
-                "period": str(lotto_item.get("period", "")),
-                "date": fmt_date(lotto_item.get("lotteryDate")),
-                "numbers": pad2(l_nums[:6]),
-                "special": f"{int(l_nums[6]):02d}",
-            },
-            "star3": {
-                "period": str(star3_item.get("period", "")),
-                "date": fmt_date(star3_item.get("lotteryDate")),
-                "numbers": pad1(s3_nums[:3]),
-            },
-            "star4": {
-                "period": str(star4_item.get("period", "")),
-                "date": fmt_date(star4_item.get("lotteryDate")),
-                "numbers": pad1(s4_nums[:4]),
-            },
-            "daily539": {
-                "period": str(daily_item.get("period", "")),
-                "date": fmt_date(daily_item.get("lotteryDate")),
-                "numbers": pad2(d539_nums[:5]),
-            },
-        },
-    }
+    return {"billions": f"{billions:02d}", "tail": f"{tail:08d}"}
 
 
 def validate_payload(data: dict) -> bool:
@@ -150,28 +38,128 @@ def validate_payload(data: dict) -> bool:
     return True
 
 
-def main() -> None:
-    payload = parse_taiwan_lottery()
+def normalize_from_json(raw: dict, source_label: str) -> dict | None:
+    """將外部 JSON 欄位正規化為看板所需的 lottery.json 結構。"""
+    if validate_payload(raw):
+        raw["updated_at"] = datetime.now(TZ_TW).isoformat()
+        raw["source"] = source_label
+        return raw
 
-    if payload is None and os.path.exists(OUTPUT_PATH):
-        try:
-            with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
-                existing = json.load(f)
-            if validate_payload(existing):
-                existing["updated_at"] = datetime.now(TZ_TW).isoformat()
-                payload = existing
-                print("[INFO] Reused previous valid lottery.json")
-        except Exception as exc:
-            print(f"[WARN] Could not read existing file: {exc}")
+    # 若來源是扁平或自訂結構，可在此擴充映射
+    draws = raw.get("draws")
+    if not isinstance(draws, dict):
+        return None
+
+    candidate = {
+        "updated_at": datetime.now(TZ_TW).isoformat(),
+        "source": source_label,
+        "jackpots": raw.get("jackpots") or {
+            "power": split_jackpot(0),
+            "lotto": split_jackpot(0),
+        },
+        "draws": draws,
+    }
+    return candidate if validate_payload(candidate) else None
+
+
+def fetch_json_feed(url: str) -> dict | None:
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        data = resp.json()
+        if isinstance(data, dict):
+            return normalize_from_json(data, url)
+    except Exception as exc:
+        print(f"[WARN] JSON feed failed ({url}): {exc}")
+    return None
+
+
+def parse_rss_numbers(text: str, count: int, pad2: bool = True) -> list[str]:
+    nums = re.findall(r"\b\d{1,2}\b", text)
+    if len(nums) < count:
+        return []
+    picked = nums[:count]
+    return [f"{int(n):02d}" for n in picked] if pad2 else [str(int(n)) for n in picked]
+
+
+def fetch_rss_feed(url: str, existing: dict | None) -> dict | None:
+    """嘗試從 RSS XML 解析各彩種標題/摘要，缺漏項目沿用既有合法資料。"""
+    if not existing or not validate_payload(existing):
+        return None
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        root = ET.fromstring(resp.text)
+    except Exception as exc:
+        print(f"[WARN] RSS feed failed ({url}): {exc}")
+        return None
+
+    merged = json.loads(json.dumps(existing))
+    keywords = {
+        "power": ("威力彩", 6, True),
+        "lotto": ("大樂透", 6, True),
+        "star3": ("3星彩", 3, False),
+        "star4": ("4星彩", 4, False),
+        "daily539": ("今彩539", 5, True),
+    }
+
+    items = root.findall(".//item")
+    matched_any = False
+    for item in items:
+        title = (item.findtext("title") or "").strip()
+        desc = (item.findtext("description") or "").strip()
+        blob = f"{title} {desc}"
+        for key, (kw, cnt, pad2) in keywords.items():
+            if kw in blob:
+                nums = parse_rss_numbers(blob, cnt, pad2=pad2)
+                if nums:
+                    merged["draws"][key]["numbers"] = nums
+                    period_match = re.search(r"(\d{9})", blob)
+                    if period_match:
+                        merged["draws"][key]["period"] = period_match.group(1)
+                    matched_any = True
+
+    if not matched_any:
+        return None
+    merged["updated_at"] = datetime.now(TZ_TW).isoformat()
+    merged["source"] = f"RSS:{url}"
+    return merged if validate_payload(merged) else None
+
+
+def load_existing() -> dict | None:
+    if not os.path.exists(OUTPUT_PATH):
+        return None
+    try:
+        with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if validate_payload(data) else None
+    except Exception:
+        return None
+
+
+def main() -> None:
+    existing = load_existing()
+    json_url = os.environ.get("LOTTERY_JSON_URL", "").strip()
+    rss_url = os.environ.get("LOTTERY_RSS_URL", "").strip()
+
+    payload = None
+    if json_url:
+        payload = fetch_json_feed(json_url)
+    if payload is None and rss_url:
+        payload = fetch_rss_feed(rss_url, existing)
+    if payload is None and existing is not None:
+        payload = existing
+        payload["updated_at"] = datetime.now(TZ_TW).isoformat()
+        print("[INFO] Kept previous valid lottery.json (no reachable feed configured).")
 
     if payload is None:
-        raise RuntimeError("Failed to fetch valid data from Taiwan Lottery API and no valid backup exists.")
+        raise RuntimeError("No valid lottery.json source available.")
 
     tmp_path = OUTPUT_PATH + ".tmp"
     with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     os.replace(tmp_path, OUTPUT_PATH)
-    print(f"[OK] Wrote {OUTPUT_PATH} from {payload.get('source')}")
+    print(f"[OK] Wrote {OUTPUT_PATH} (source={payload.get('source')})")
 
 
 if __name__ == "__main__":
