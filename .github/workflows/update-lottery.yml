@@ -1,0 +1,42 @@
+name: Update Taiwan Lottery JSON
+
+on:
+  schedule:
+    - cron: '35 12 * * *'
+    - cron: '5 13 * * *'
+    - cron: '45 13 * * *'
+    - cron: '30 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-lottery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install requests
+
+      - name: Fetch and validate lottery data
+        run: python scripts/fetch_lottery.py
+
+      - name: Commit and push if lottery.json changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f lottery.json
+          if git diff --staged --quiet; then
+            echo "No changes to lottery.json"
+          else
+            git commit -m "chore: update lottery.json [skip ci]"
+            git push
+          fi
