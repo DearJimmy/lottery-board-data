@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台彩開獎看板 — 管理後台</title>
+  <style>
+    :root {
+      --bg: #250406;
+      --card: #3b0a0d;
+      --card-border: rgba(245, 207, 115, 0.35);
+      --gold: #f5cf73;
+      --gold-dark: #c88e24;
+      --text: #fff5df;
+      --muted: #d6b89c;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --input-bg: #210406;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #4d0e12 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+      padding-bottom: 64px;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(37, 4, 6, 0.94);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
+      padding: 14px 20px;
+    }
+    .head-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 20px;
+      color: var(--gold);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dark) 100%);
+      color: #3a0305;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--gold);
+      border: 1px solid rgba(245, 207, 115, 0.4);
+    }
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .btn.sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 22px auto;
+      padding: 0 20px;
+      display: grid;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+    .card h2 {
+      font-size: 17px;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    label.inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    textarea {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid rgba(245, 207, 115, 0.32);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    textarea { width: 100%; min-height: 76px; resize: vertical; }
+    .num-input { width: 54px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+    .marquee-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(245, 207, 115, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .marquee-item input[type="text"] { flex: 1; }
+    .char-count {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      min-width: 48px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .char-count.limit {
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .draw-box {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(245, 207, 115, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .draw-box.manual {
+      border-color: rgba(251, 191, 36, 0.85);
+      background: rgba(180, 83, 9, 0.16);
+    }
+    .draw-box.warn {
+      border-color: rgba(245, 158, 11, 0.95);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), inset 0 0 16px rgba(245, 158, 11, 0.1);
+    }
+    .warn-note {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .draw-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .draw-title { font-weight: 800; color: var(--gold); font-size: 15px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .badge.auto { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .badge.manual { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .badge.warn { background: rgba(245, 158, 11, 0.32); color: #fef08a; border: 1px solid rgba(251, 191, 36, 0.65); }
+    .badge.conflict { background: rgba(239, 68, 68, 0.28); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.7); }
+    .badge.single { background: rgba(234, 179, 8, 0.22); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.55); }
+
+    pre.log {
+      background: #140203;
+      border: 1px solid rgba(245, 207, 115, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #fde68a;
+      max-height: 150px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #166534;
+      color: #ffffff;
+      border: 1px solid #86efac;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { background: #991b1b; border-color: #fca5a5; }
+
+    /* === 頂部醒目同步狀態燈號卡 === */
+    .sync-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-radius: 16px;
+      padding: 16px 20px;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      background: linear-gradient(135deg, rgba(20, 83, 45, 0.72) 0%, rgba(15, 58, 32, 0.68) 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    .sync-banner.warn {
+      border-color: rgba(245, 158, 11, 0.9);
+      background: linear-gradient(135deg, rgba(146, 64, 14, 0.8) 0%, rgba(92, 36, 6, 0.85) 100%);
+      box-shadow: 0 10px 26px rgba(180, 83, 9, 0.28);
+    }
+    .sync-banner.err {
+      border-color: rgba(239, 68, 68, 0.85);
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.85) 0%, rgba(76, 14, 14, 0.88) 100%);
+    }
+    .sync-banner-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: 0 0 14px;
+      margin-top: 6px;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+    }
+    .sync-banner.warn .status-dot {
+      background: #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.95);
+    }
+    .sync-banner.err .status-dot {
+      background: #f87171;
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.9);
+    }
+    .sync-banner-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sync-banner-desc {
+      font-size: 13px;
+      color: #fef3c7;
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+    .sync-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    details.log-details {
+      margin-top: 8px;
+    }
+    details.log-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+      margin-bottom: 8px;
+    }
+    details.log-details summary:hover {
+      color: var(--gold);
+    }
+    @keyframes flashBorder {
+      0%, 100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32); }
+      50% { box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.85), 0 10px 30px rgba(245, 158, 11, 0.35); }
+    }
+    .card.flash {
+      animation: flashBorder 1.1s ease 2;
+    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .card, .draw-box, .field, .grid2 > *, .marquee-item > *, .sync-banner-left { min-width: 0; }
+    select, input[type="text"], input[type="date"], textarea { max-width: 100%; }
+    @media (max-width: 640px) {
+      main { padding: 0 12px; margin: 14px auto; }
+      header { padding: 12px; }
+      .card { padding: 14px; }
+      .grid2 { grid-template-columns: minmax(0, 1fr); }
+      .marquee-item { flex-wrap: wrap; }
+      .marquee-item input[type="text"] { flex: 1 1 calc(100% - 36px); min-width: 0; }
+      .marquee-item .btn { white-space: nowrap; }
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px;
+        max-width: 100%;
+      }
+      input[style*="width:240px"],
+      input[style*="width:220px"],
+      input[style*="width:200px"] {
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head-inner">
+      <h1>台彩開獎看板 · 管理後台</h1>
+      <div class="head-actions">
+        <a class="btn secondary" href="/" target="_blank">開啟前台看板</a>
+        <button class="btn secondary" onclick="triggerSync()">立即抓取官方資料</button>
+        <button class="btn" onclick="saveConfig()">儲存並立即套用</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 0. 頂部醒目同步狀態燈號卡 -->
+    <section class="sync-banner" id="sync-banner" aria-live="polite">
+      <div class="sync-banner-left">
+        <span class="status-dot" id="sync-dot"></span>
+        <div>
+          <div class="sync-banner-title" id="sync-banner-title">連線狀態確認中...</div>
+          <div class="sync-banner-desc" id="sync-banner-desc">正在讀取本機伺服器狀態。</div>
+        </div>
+      </div>
+      <div class="sync-banner-actions" id="sync-banner-actions">
+        <button class="btn sm secondary" id="btn-retry-now" onclick="triggerSync(false)" style="display:none;">立即重試</button>
+        <button class="btn sm" id="btn-jump-override" onclick="jumpToOverrides()" style="display:none;">前往手動覆蓋</button>
+      </div>
+    </section>
+
+    <!-- 1. 同步狀態、診斷與備份還原 -->
+    <section class="card">
+      <h2>
+        <span>備份還原與診斷</span>
+        <span class="sub" id="sync-meta">載入中...</span>
+      </h2>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="btn sm secondary" onclick="exportConfig()">匯出備份（config.json）</button>
+        <button class="btn sm secondary" onclick="document.getElementById('import-file').click()">匯入還原設定</button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="handleImportFile(event)" />
+        <span class="sub">換電腦或重裝系統時，匯入先前備份的 JSON 後按「儲存並立即套用」即可完整還原。</span>
+      </div>
+      <details class="log-details" id="log-details">
+        <summary>檢視技術紀錄（sync.log）</summary>
+        <pre class="log" id="log-box">讀取紀錄中...</pre>
+      </details>
+    </section>
+
+    <!-- 1.2 雙階段開獎來源監控（auzo.tw ＋ pilio.idv.tw → 台彩官方覆寫） -->
+    <section class="card" id="section-dual-stage">
+      <h2>
+        <span style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+          雙階段開獎來源監控
+          <span class="badge auto" id="dual-stage-badge">讀取中...</span>
+        </span>
+        <button class="btn sm secondary" id="btn-sync-provisional" onclick="triggerProvisionalSync()">測試過渡雙輪詢（auzo＋pilio）</button>
+      </h2>
+      <div class="grid2" style="margin-bottom:10px;">
+        <div class="draw-box" style="margin-bottom:0;">
+          <div style="font-size:13px;color:var(--gold);font-weight:800;margin-bottom:6px;">資料來源優先順序</div>
+          <div class="sub" style="line-height:1.8;">
+            1. 主要過渡（Primary）：<strong style="color:var(--text);">auzo.tw</strong>（含期別、落球順序）<br/>
+            2. 次要過渡（Secondary）：<strong style="color:var(--text);">pilio.idv.tw</strong>（交叉比對、自動編碼 fallback）<br/>
+            3. 最終權威（Official）：<strong style="color:#86efac;">台彩官方 API（TLCAPIWeB）</strong>
+          </div>
+        </div>
+        <div class="draw-box" style="margin-bottom:0;">
+          <div style="font-size:13px;color:var(--gold);font-weight:800;margin-bottom:6px;">台北時間排程規則（UTC+8）</div>
+          <div class="sub" style="line-height:1.8;">
+            • <strong>20:35–20:55</strong>：過渡雙輪詢（快頻率 60 秒）<br/>
+            • <strong>20:55–22:00</strong>：未共識時降頻（180 秒）<br/>
+            • <strong>22:01 起</strong>：監測官方並無條件覆寫（含衝突 <code>?</code>）
+          </div>
+        </div>
+      </div>
+      <div class="sub" id="dual-stage-summary">正在讀取目前排程階段與過渡來源狀態...</div>
+    </section>
+
+        <!-- 1.5 節日風格與排程自動切換 -->
+    <section class="card" id="section-themes">
+      <h2>
+        <span style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+          節日風格與排程自動切換
+          <span class="badge auto" id="theme-active-badge">讀取中...</span>
+        </span>
+        <span class="sub">優先序：手動鎖定 ＞ 排程日期區間 ＞ 預設平日版（台灣時間 UTC+8）</span>
+      </h2>
+
+      <div class="row">
+        <label class="inline"><input type="radio" name="theme-mode" id="tm-auto" value="auto" onchange="onThemeModeChange()" /> 依排程日期自動切換</label>
+        <label class="inline"><input type="radio" name="theme-mode" id="tm-manual" value="manual" onchange="onThemeModeChange()" /> 手動鎖定主題</label>
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px;margin-left:auto;">
+          <span>一鍵切換／預覽</span>
+          <button class="btn sm secondary" onclick="quickLockTheme('classic')">平日經典版</button>
+          <button class="btn sm secondary" onclick="quickLockTheme('ram_cny')">過年期間</button>
+          <button class="btn sm secondary" onclick="quickLockTheme('ram_spring')">新春期間</button>
+        </div>
+      </div>
+
+      <div class="draw-box" style="margin-bottom:14px;">
+        <div class="row" style="margin-bottom:0;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <span style="font-size:13px;color:var(--gold);font-weight:700;">模擬日期預覽</span>
+            <input type="date" id="theme-preview-date" onchange="updateThemePreviewSummary()" />
+            <span class="sub" id="theme-preview-result">請選擇日期確認當天生效主題</span>
+          </div>
+          <button class="btn sm" onclick="openThemePreviewTab()">開新分頁預覽該日看板</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <span style="font-size:14px;color:var(--gold);font-weight:700;">排程日期區間（重疊時以最上方規則優先，支援跨年區間）</span>
+        <button class="btn sm secondary" onclick="addThemeSchedule()" style="margin-left:auto;">＋ 新增排程</button>
+      </div>
+      <div id="theme-schedule-list"></div>
+    </section>
+
+    <!-- 2. 上方文字跑馬燈（上下滾動翻頁） -->
+    <section class="card">
+      <h2>
+        <span>上方文字跑馬燈（上下滾動翻頁）</span>
+        <span class="sub">底圖已清成無字橫幅，每則限 26 字以內避免破版</span>
+      </h2>
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="mq-enabled" /> 啟用動態跑馬燈</label>
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px;">
+          <span>停留秒數</span>
+          <input type="number" id="mq-interval" min="2" max="60" style="width:72px;" />
+        </div>
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px;">
+          <span>字級 (px)</span>
+          <input type="number" id="mq-fontsize" min="30" max="72" style="width:72px;" />
+        </div>
+        <button class="btn sm secondary" onclick="addMarqueeItem()">＋ 新增標語</button>
+      </div>
+
+      <div class="draw-box" style="margin-bottom:14px;">
+        <div class="row" style="margin-bottom:6px;">
+          <label class="inline" style="color:#fde68a;font-weight:700;">
+            <input type="checkbox" id="mq-urgent-enabled" /> 緊急插播置頂（開啟後將暫時只顯示下方這一句）
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="text" id="mq-urgent-text" maxlength="26" style="flex:1;" placeholder="最多 26 字，例如：公告：今日營業時間異動，請洽櫃檯。" />
+          <span class="char-count" id="mq-urgent-count">0 / 26</span>
+        </div>
+      </div>
+
+      <div id="mq-list"></div>
+    </section>
+
+    <!-- 2.5 螢幕防殘影與第二桌面輪播 -->
+    <section class="card" id="section-screen-protect">
+      <h2>
+        <span>螢幕防殘影與第二桌面輪播</span>
+        <span class="sub">降低長時間靜態顯示殘影風險（預設已啟用）</span>
+      </h2>
+
+      <div class="grid2" style="margin-bottom:12px;">
+        <div class="draw-box" style="margin-bottom:0;">
+          <div class="row" style="margin-bottom:8px;">
+            <label class="inline" style="color:var(--gold);font-weight:800;">
+              <input type="checkbox" id="sp-ps-enabled" /> 像素微移（Pixel Shift）
+            </label>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field">
+              <span>移動間隔（秒）</span>
+              <input type="number" id="sp-ps-interval" min="30" max="1800" style="width:100px;" />
+            </div>
+            <div class="field">
+              <span>偏移量（px）</span>
+              <input type="number" id="sp-ps-offset" min="1" max="8" style="width:84px;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="draw-box" style="margin-bottom:0;">
+          <div class="row" style="margin-bottom:8px;">
+            <label class="inline" style="color:var(--gold);font-weight:800;">
+              <input type="checkbox" id="sp-dm-enabled" /> 離峰時段微調暗
+            </label>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <div class="field">
+              <span>離峰亮度 (0.75–1.0)</span>
+              <input type="number" id="sp-dm-brightness" min="0.75" max="1" step="0.02" style="width:105px;" />
+            </div>
+            <div class="field">
+              <span>尖峰開始</span>
+              <input type="text" id="sp-dm-peak-start" placeholder="19:30" style="width:82px;text-align:center;" />
+            </div>
+            <div class="field">
+              <span>尖峰結束</span>
+              <input type="text" id="sp-dm-peak-end" placeholder="22:30" style="width:82px;text-align:center;" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="draw-box" style="margin-bottom:0;">
+        <div class="row" style="margin-bottom:10px;">
+          <label class="inline" style="color:var(--gold);font-weight:800;">
+            <input type="checkbox" id="sp-sd-enabled" /> 啟用第二桌面滑動輪播（向右滑入、播完滑回）
+          </label>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field">
+            <span>內容來源模式</span>
+            <select id="sp-sd-mode" style="background:var(--input-bg);color:var(--text);border:1px solid rgba(245,207,115,0.32);border-radius:8px;padding:8px 10px;font-size:14px;">
+              <option value="auto">自動混合（iframe → posters/ → 內建宣傳卡）</option>
+              <option value="promo_card">僅顯示內建宣傳卡（免維護）</option>
+              <option value="posters">本地海報輪播（app/posters/）</option>
+              <option value="iframe">自訂 iframe 網址</option>
+            </select>
+          </div>
+          <div class="field">
+            <span>主看板停留（秒）</span>
+            <input type="number" id="sp-sd-board-sec" min="60" max="3600" style="width:105px;" />
+          </div>
+          <div class="field">
+            <span>第二桌面停留（秒）</span>
+            <input type="number" id="sp-sd-stay-sec" min="10" max="300" style="width:105px;" />
+          </div>
+          <div class="field">
+            <span>海報每張（秒）</span>
+            <input type="number" id="sp-sd-poster-sec" min="4" max="120" style="width:92px;" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field">
+            <span>開獎尖峰暫停切換（開始）</span>
+            <input type="text" id="sp-sd-pause-start" placeholder="20:30" style="width:92px;text-align:center;" />
+          </div>
+          <div class="field">
+            <span>開獎尖峰暫停切換（結束）</span>
+            <input type="text" id="sp-sd-pause-end" placeholder="22:10" style="width:92px;text-align:center;" />
+          </div>
+          <div class="field" style="flex:1;min-width:220px;">
+            <span>自訂 iframe 網址（選填，例如 Google 簡報發佈連結；台彩官網因 SAMEORIGIN 無法嵌入）</span>
+            <input type="text" id="sp-sd-iframe-url" placeholder="貼上允許嵌入的網頁連結（選填）" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <span>內建宣傳卡標題</span>
+            <input type="text" id="sp-sd-promo-title" />
+          </div>
+          <div class="field">
+            <span>內建宣傳卡副標</span>
+            <input type="text" id="sp-sd-promo-subtitle" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 手動介入修改頭獎與各區開獎號碼 -->
+    <section class="card" id="section-overrides">
+      <h2>
+        <span style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+          手動介入修改頭獎與開獎號碼
+          <span class="badge warn" id="jp-warn-summary" style="display:none;">有頭獎金額需確認</span>
+        </span>
+        <button class="btn sm secondary" onclick="resetAllManual()">全部恢復官方自動</button>
+      </h2>
+      <div class="grid2" id="jp-editors" style="margin-bottom:14px;"></div>
+      <div id="draw-editors"></div>
+    </section>
+
+    <!-- 4. 右下角門市公告卡 & 今日開獎提示 -->
+    <section class="card">
+      <h2>
+        <span>右下角門市公告卡 & 今日開獎提示</span>
+        <span class="sub">顯示在「今彩539」右側的紅底空白區域</span>
+      </h2>
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="nc-enabled" /> 顯示右下角公告卡</label>
+        <label class="inline"><input type="checkbox" id="nc-show-today" /> 自動顯示今日開獎彩種標籤</label>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <span>卡片標題</span>
+        <input type="text" id="nc-title" />
+      </div>
+      <div class="field">
+        <span>公告內容（可換行）</span>
+        <textarea id="nc-body"></textarea>
+      </div>
+    </section>
+
+    <!-- 5. 底部免責聲明 & 後台安全設定 -->
+    <section class="card">
+      <h2><span>底部免責聲明 & 後台安全設定</span></h2>
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="disc-enabled" /> 顯示底部免責聲明</label>
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <span>免責聲明文字</span>
+        <input type="text" id="disc-text" style="width:100%;" />
+      </div>
+
+      <div style="border-top:1px solid rgba(245,207,115,0.2);padding-top:14px;">
+        <div class="row" style="margin-bottom:8px;">
+          <strong style="font-size:15px;color:var(--gold);">後台密碼鎖</strong>
+          <span class="badge auto" id="pin-status-badge">目前未啟用</span>
+        </div>
+
+        <div id="pin-setup-panel">
+          <p class="sub" style="margin-bottom:10px;">目前不需密碼即可儲存與同步。若想防止誤改，請輸入一組密碼後按「啟用密碼鎖」：</p>
+          <div class="row" style="margin-bottom:0;">
+            <input type="password" id="new-pin-setup" placeholder="輸入要設定的密碼（例：2468）" style="width:240px;" />
+            <button type="button" class="btn sm" onclick="enablePinQuick()">啟用密碼鎖</button>
+          </div>
+        </div>
+
+        <div id="pin-active-panel" style="display:none;">
+          <p class="sub" style="margin-bottom:10px;">已開啟保護：按「儲存」或「立即抓取官方資料」時會驗證下方密碼。</p>
+          <div class="row" style="margin-bottom:10px;">
+            <div class="field">
+              <span>目前密碼</span>
+              <input type="password" id="auth-pin" placeholder="請輸入目前 PIN 碼" style="width:220px;" />
+            </div>
+            <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="togglePinChangeRow()">更改密碼</button>
+            <button type="button" class="btn sm danger" style="margin-top:18px;" onclick="disablePinQuick()">關閉密碼鎖</button>
+          </div>
+          <div class="row" id="pin-change-row" style="display:none;margin-bottom:0;background:rgba(0,0,0,0.2);padding:10px 12px;border-radius:10px;border:1px solid rgba(245,207,115,0.22);">
+            <div class="field">
+              <span>新密碼</span>
+              <input type="password" id="new-pin" placeholder="輸入新 PIN 碼" style="width:220px;" />
+            </div>
+            <button type="button" class="btn sm" style="margin-top:18px;" onclick="changePinQuick()">確認更改</button>
+            <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="togglePinChangeRow(false)">取消</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MAX_MARQUEE_CHARS = 26;
+    const GAMES = [
+      { key: "power",    name: "威力彩",   mainCount: 6, hasSpecial: true,  pad: 2 },
+      { key: "lotto",    name: "大樂透",   mainCount: 6, hasSpecial: true,  pad: 2 },
+      { key: "star3",    name: "3星彩",    mainCount: 3, hasSpecial: false, pad: 1 },
+      { key: "star4",    name: "4星彩",    mainCount: 4, hasSpecial: false, pad: 1 },
+      { key: "daily539", name: "今彩539",  mainCount: 5, hasSpecial: false, pad: 2 }
+    ];
+
+    let state = { lottery: {}, config: {}, sync_status: {} };
+    let retryTimer = null;
+    let retryCountdown = 0;
+    let syncInFlight = false;
+    const AUTO_RETRY_SEC = 30;
+
+    function stopAutoRetry() {
+      if (retryTimer) {
+        clearInterval(retryTimer);
+        retryTimer = null;
+      }
+      retryCountdown = 0;
+    }
+
+    function startAutoRetry() {
+      if (retryTimer) return;
+      retryCountdown = AUTO_RETRY_SEC;
+      updateRetryCountdownText();
+      retryTimer = setInterval(function() {
+        if (syncInFlight) return;
+        retryCountdown -= 1;
+        if (retryCountdown <= 0) {
+          retryCountdown = AUTO_RETRY_SEC;
+          triggerSync(true);
+        } else {
+          updateRetryCountdownText();
+        }
+      }, 1000);
+    }
+
+    function updateRetryCountdownText() {
+      const desc = document.getElementById("sync-banner-desc");
+      if (!desc) return;
+      const base = desc.getAttribute("data-base") || "";
+      if (retryCountdown > 0 && base) {
+        desc.textContent = base + "（將於 " + retryCountdown + " 秒後自動背景重試）";
+      }
+    }
+
+    function renderSyncBanner(syncStatus, apiDown) {
+      const banner = document.getElementById("sync-banner");
+      const title = document.getElementById("sync-banner-title");
+      const desc = document.getElementById("sync-banner-desc");
+      const btnRetry = document.getElementById("btn-retry-now");
+      const btnJump = document.getElementById("btn-jump-override");
+      if (!banner || !title || !desc) return;
+
+      if (apiDown) {
+        banner.className = "sync-banner err";
+        title.textContent = "無法連線至本機後台服務（server.py）";
+        const msg = "請確認先前開啟的黑底視窗（Start_Mac.command 或 start_win.bat）仍在執行中，切勿直接雙擊網頁檔案。";
+        desc.setAttribute("data-base", msg);
+        desc.textContent = msg;
+        btnRetry.style.display = "none";
+        btnJump.style.display = "none";
+        stopAutoRetry();
+        return;
+      }
+
+      const st = syncStatus || {};
+      const lastOk = st.last_success_at || (state.lottery && state.lottery.updated_at) || "";
+      const lastOkLabel = lastOk ? lastOk.replace("T", " ").slice(0, 19) : "尚無成功紀錄";
+
+      if (st.ok !== false && !st.raw_error) {
+        banner.className = "sync-banner";
+        title.textContent = "台彩官方連線正常";
+        const msg = "最後成功同步：" + lastOkLabel + "。斷網時系統會自動保留上一筆正確開獎資料。";
+        desc.setAttribute("data-base", msg);
+        desc.textContent = msg;
+        btnRetry.style.display = "none";
+        btnJump.style.display = "none";
+        stopAutoRetry();
+      } else if (st.ok !== false && st.raw_error) {
+        banner.className = "sync-banner warn";
+        title.textContent = "部分來源異常（已由備援來源暫代）";
+        const msg = (st.message || "過渡輪詢完成，但有來源無法連線。") + "｜異常明細：" + st.raw_error + "（最後更新：" + lastOkLabel + "）";
+        desc.setAttribute("data-base", msg);
+        desc.textContent = msg;
+        btnRetry.style.display = "inline-flex";
+        btnJump.style.display = "none";
+        stopAutoRetry();
+      } else {
+        banner.className = "sync-banner warn";
+        title.textContent = st.has_cache !== false
+          ? "暫時無法連線台彩官方・目前使用暫存資料"
+          : "暫時無法連線台彩官方・尚無暫存資料";
+        const reason = st.message || "找不到台彩官方網站，請確認電腦已連上網路／Wi-Fi，或暫時關閉 VPN。";
+        const cacheNote = st.has_cache !== false
+          ? "看板仍正常顯示上一筆資料（" + lastOkLabel + "）。若需立即更新，請點「前往手動覆蓋」。"
+          : "連上網路後系統會自動補抓；若急需顯示，請點「前往手動覆蓋」填寫。";
+        const base = reason + " " + cacheNote;
+        desc.setAttribute("data-base", base);
+        desc.textContent = base;
+        btnRetry.style.display = "inline-flex";
+        btnJump.style.display = "inline-flex";
+        startAutoRetry();
+        updateRetryCountdownText();
+      }
+    }
+
+    function jumpToOverrides() {
+      const sec = document.getElementById("section-overrides");
+      if (!sec) return;
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      sec.classList.remove("flash");
+      void sec.offsetWidth;
+      sec.classList.add("flash");
+    }
+
+    function showToast(msg, isErr) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.toggle("err", Boolean(isErr));
+      t.classList.add("show");
+      setTimeout(function() { t.classList.remove("show"); }, isErr ? 5200 : 3400);
+    }
+
+    function ensureConfigDefaults(cfg) {
+      const c = cfg || {};
+      c.marquee = c.marquee || { enabled: true, interval_sec: 5, font_size: 56, urgent_enabled: false, urgent_text: "", items: [] };
+      c.marquee.items = Array.isArray(c.marquee.items) ? c.marquee.items : [];
+      c.disclaimer = c.disclaimer || { enabled: true, text: "" };
+      c.notice_card = c.notice_card || { enabled: true, title: "門市公告", body: "", show_today_draws: true };
+      c.themes = c.themes || {
+        mode: "auto",
+        default_theme: "classic",
+        manual_theme: "classic",
+        schedules: []
+      };
+      c.themes.schedules = Array.isArray(c.themes.schedules) ? c.themes.schedules : [];
+      c.overrides = c.overrides || {};
+      c.overrides.jackpots = c.overrides.jackpots || {};
+      c.overrides.draws = c.overrides.draws || {};
+      ["power", "lotto"].forEach(function(k) {
+        c.overrides.jackpots[k] = c.overrides.jackpots[k] || { manual: false, billions: "00", tail: "00000000" };
+      });
+      GAMES.forEach(function(g) {
+        const d = c.overrides.draws[g.key] || { manual: false, period: "", date: "", numbers: Array(g.mainCount).fill(g.pad === 2 ? "01" : "0"), special: g.hasSpecial ? "01" : "" };
+        if (!Array.isArray(d.numbers)) d.numbers = [];
+        while (d.numbers.length < g.mainCount) d.numbers.push(g.pad === 2 ? "01" : "0");
+        c.overrides.draws[g.key] = d;
+      });
+      c.screen_protect = c.screen_protect || {};
+      c.screen_protect.pixel_shift = Object.assign({ enabled: true, interval_sec: 300, offset_px: 3 }, c.screen_protect.pixel_shift || {});
+      c.screen_protect.dimming = Object.assign({ enabled: true, off_peak_brightness: 0.9, peak_start: "19:30", peak_end: "22:30" }, c.screen_protect.dimming || {});
+      c.screen_protect.second_desktop = Object.assign({
+        enabled: true,
+        mode: "auto",
+        board_duration_sec: 600,
+        stay_duration_sec: 30,
+        poster_interval_sec: 10,
+        pause_start: "20:30",
+        pause_end: "22:10",
+        iframe_url: "",
+        promo_title: "今日頭獎與開獎提醒",
+        promo_subtitle: "歡迎至櫃檯選購，祝您中大獎！"
+      }, c.screen_protect.second_desktop || {});
+      return c;
+    }
+
+    function getDrawStatusBadge(off) {
+      const st = (off && off.status) || "official";
+      if (st === "conflict") return { cls: "conflict", label: "衝突待確認 (?)" };
+      if (st === "provisional_single") return { cls: "single", label: "單站待核對（" + (off.source || "auzo") + "）" };
+      if (st === "provisional_tiebreak") return { cls: "manual", label: "多數決暫定" };
+      if (st === "provisional") return { cls: "manual", label: "雙站暫定" };
+      return { cls: "auto", label: "官方" };
+    }
+
+    function getJackpotAlert(gameKey, officialJp) {
+      const alerts = state.lottery.jackpot_alerts || {};
+      const a = alerts[gameKey];
+      if (a && ((a.status && a.status !== "ok") || a.floor_applied === true)) {
+        return a;
+      }
+      const b = String((officialJp && officialJp.billions) || "00");
+      const t = String((officialJp && officialJp.tail) || "00000000");
+      if (b === "00" && t === "00000000") {
+        return {
+          status: "zero",
+          message: "官方當期頭獎金額為 0，可能剛派彩或尚未公布，建議確認或手動覆蓋"
+        };
+      }
+      return null;
+    }
+
+    function updateCharCount(el, len) {
+      if (!el) return;
+      el.textContent = len + " / " + MAX_MARQUEE_CHARS;
+      el.classList.toggle("limit", len >= MAX_MARQUEE_CHARS);
+    }
+
+    function renderMarqueeList() {
+      const list = document.getElementById("mq-list");
+      list.innerHTML = "";
+      state.config.marquee.items.forEach(function(item, idx) {
+        const val = String(item.text || "");
+        const row = document.createElement("div");
+        row.className = "marquee-item";
+        row.innerHTML =
+          '<input type="checkbox" ' + (item.enabled !== false ? "checked" : "") + ' data-act="toggle" data-i="' + idx + '" title="啟用此則標語" />' +
+          '<input type="text" maxlength="' + MAX_MARQUEE_CHARS + '" value="' + val.replace(/"/g, "&quot;") + '" data-act="text" data-i="' + idx + '" />' +
+          '<span class="char-count' + (val.length >= MAX_MARQUEE_CHARS ? " limit" : "") + '" id="mq-cnt-' + idx + '">' + val.length + " / " + MAX_MARQUEE_CHARS + '</span>' +
+          '<button class="btn sm secondary" data-act="up" data-i="' + idx + '">↑</button>' +
+          '<button class="btn sm secondary" data-act="down" data-i="' + idx + '">↓</button>' +
+          '<button class="btn danger" data-act="del" data-i="' + idx + '">刪除</button>';
+        list.appendChild(row);
+      });
+      list.querySelectorAll("input, button").forEach(function(el) {
+        const act = el.getAttribute("data-act");
+        const i = Number(el.getAttribute("data-i"));
+        if (act === "toggle") el.onchange = function() { state.config.marquee.items[i].enabled = el.checked; };
+        if (act === "text") el.oninput = function() {
+          if (el.value.length > MAX_MARQUEE_CHARS) el.value = el.value.slice(0, MAX_MARQUEE_CHARS);
+          state.config.marquee.items[i].text = el.value;
+          updateCharCount(document.getElementById("mq-cnt-" + i), el.value.length);
+        };
+        if (act === "up") el.onclick = function() {
+          if (i > 0) {
+            const arr = state.config.marquee.items;
+            const tmp = arr[i - 1]; arr[i - 1] = arr[i]; arr[i] = tmp;
+            renderMarqueeList();
+          }
+        };
+        if (act === "down") el.onclick = function() {
+          const arr = state.config.marquee.items;
+          if (i < arr.length - 1) {
+            const tmp = arr[i + 1]; arr[i + 1] = arr[i]; arr[i] = tmp;
+            renderMarqueeList();
+          }
+        };
+        if (act === "del") el.onclick = function() {
+          state.config.marquee.items.splice(i, 1);
+          renderMarqueeList();
+        };
+      });
+    }
+
+    function addMarqueeItem() {
+      state.config.marquee.items.push({ text: "請輸入新的跑馬燈標語", enabled: true });
+      renderMarqueeList();
+    }
+
+    function renderOverrides() {
+      const jpWrap = document.getElementById("jp-editors");
+      jpWrap.innerHTML = "";
+      let warnCount = 0;
+
+      [["power", "威力彩頭獎"], ["lotto", "大樂透頭獎"]].forEach(function(pair) {
+        const k = pair[0], label = pair[1];
+        const ov = state.config.overrides.jackpots[k];
+        const off = (state.lottery.jackpots && state.lottery.jackpots[k]) || { billions: "00", tail: "00000000" };
+        const alertObj = getJackpotAlert(k, off);
+        const showWarn = Boolean(alertObj && !ov.manual);
+        if (showWarn) warnCount++;
+
+        const box = document.createElement("div");
+        box.className = "draw-box" + (ov.manual ? " manual" : "") + (showWarn ? " warn" : "");
+        box.innerHTML =
+          '<div class="draw-head">' +
+            '<span class="draw-title">' + label +
+              '<span class="badge ' + (ov.manual ? "manual" : "auto") + '">' + (ov.manual ? "手動覆蓋" : "官方自動") + '</span>' +
+              (showWarn ? '<span class="badge warn">黃燈提示：請確認金額</span>' : '') +
+            '</span>' +
+            '<div style="display:flex;gap:8px;align-items:center;">' +
+              '<button class="btn sm secondary" id="jp-copy-' + k + '">帶入官方</button>' +
+              '<label class="inline"><input type="checkbox" id="jp-man-' + k + '" ' + (ov.manual ? "checked" : "") + ' /> 手動</label>' +
+            '</div>' +
+          '</div>' +
+          '<div class="row" style="margin-bottom:0;">' +
+            '<div class="field"><span>億（2碼）</span><input type="text" maxlength="2" id="jp-b-' + k + '" value="' + (ov.manual ? ov.billions : off.billions) + '" style="width:68px;text-align:center;" /></div>' +
+            '<div class="field"><span>尾數（8碼）</span><input type="text" maxlength="8" id="jp-t-' + k + '" value="' + (ov.manual ? ov.tail : off.tail) + '" style="width:140px;text-align:center;font-variant-numeric:tabular-nums;" /></div>' +
+          '</div>' +
+          (showWarn ? '<div class="warn-note">' + alertObj.message + '</div>' : '');
+        jpWrap.appendChild(box);
+        document.getElementById("jp-man-" + k).onchange = function(e) {
+          ov.manual = e.target.checked;
+          if (ov.manual && !ov.billions) { ov.billions = off.billions; ov.tail = off.tail; }
+          renderOverrides();
+        };
+        document.getElementById("jp-copy-" + k).onclick = function() {
+          ov.billions = off.billions; ov.tail = off.tail; ov.manual = true;
+          renderOverrides();
+        };
+        document.getElementById("jp-b-" + k).oninput = function(e) { ov.billions = e.target.value; };
+        document.getElementById("jp-t-" + k).oninput = function(e) { ov.tail = e.target.value; };
+      });
+
+      const warnSum = document.getElementById("jp-warn-summary");
+      if (warnSum) {
+        warnSum.style.display = warnCount > 0 ? "inline-block" : "none";
+        warnSum.textContent = warnCount + " 項頭獎金額需確認";
+      }
+
+      const drWrap = document.getElementById("draw-editors");
+      drWrap.innerHTML = "";
+      GAMES.forEach(function(g) {
+        const ov = state.config.overrides.draws[g.key];
+        const off = (state.lottery.draws && state.lottery.draws[g.key]) || { period: "", date: "", numbers: [], special: "" };
+        const showNums = ov.manual ? ov.numbers : (off.numbers || []);
+        const showSp = ov.manual ? ov.special : (off.special || "");
+
+        const box = document.createElement("div");
+        box.className = "draw-box" + (ov.manual ? " manual" : "");
+        let numInputs = "";
+        for (let i = 0; i < g.mainCount; i++) {
+          numInputs += '<input class="num-input" type="text" maxlength="2" data-g="' + g.key + '" data-idx="' + i + '" value="' + (showNums[i] || "") + '" />';
+        }
+        if (g.hasSpecial) {
+          numInputs += '<span style="color:#fde68a;font-weight:800;margin:0 4px;">＋ 特別號</span>';
+          numInputs += '<input class="num-input" type="text" maxlength="2" data-g="' + g.key + '" data-sp="1" value="' + showSp + '" style="border-color:#4ade80;" />';
+        }
+
+        const stBadge = getDrawStatusBadge(off);
+        let conflictHtml = "";
+        if (!ov.manual && off.status === "conflict" && off.conflict_payload) {
+          const cp = off.conflict_payload;
+          const aNums = (cp.auzo && (cp.auzo.numbers_sort || cp.auzo.numbers_draw)) || [];
+          const pNums = (cp.pilio && (cp.pilio.numbers_sort || cp.pilio.numbers_draw)) || [];
+          const aSp = (cp.auzo && cp.auzo.special) ? (" ＋ " + cp.auzo.special) : "";
+          const pSp = (cp.pilio && cp.pilio.special) ? (" ＋ " + cp.pilio.special) : "";
+          conflictHtml = '<div class="warn-note">雙來源號碼不一致，已暫停自動對獎並等待 22:01 官方覆寫。<br/>auzo：' + aNums.join(", ") + aSp + ' ｜ pilio：' + pNums.join(", ") + pSp + '</div>';
+        }
+        box.innerHTML =
+          '<div class="draw-head">' +
+            '<span class="draw-title">' + g.name +
+              '<span class="badge ' + (ov.manual ? "manual" : "auto") + '">' + (ov.manual ? "手動覆蓋" : "自動") + '</span>' +
+              (!ov.manual ? '<span class="badge ' + stBadge.cls + '">' + stBadge.label + '</span>' : '') +
+            '</span>' +
+            '<div style="display:flex;gap:8px;align-items:center;">' +
+              '<button class="btn sm secondary" id="dr-copy-' + g.key + '">帶入目前數值</button>' +
+              '<label class="inline"><input type="checkbox" id="dr-man-' + g.key + '" ' + (ov.manual ? "checked" : "") + ' /> 手動覆蓋</label>' +
+            '</div>' +
+          '</div>' +
+          '<div class="row" style="margin-bottom:0;">' +
+            '<div class="field"><span>期別</span><input type="text" id="dr-p-' + g.key + '" value="' + (ov.manual ? ov.period : off.period) + '" style="width:130px;" /></div>' +
+            '<div class="field"><span>日期</span><input type="date" id="dr-d-' + g.key + '" value="' + (ov.manual ? ov.date : off.date) + '" /></div>' +
+            '<div class="field"><span>開獎號碼</span><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' + numInputs + '</div></div>' +
+          '</div>' +
+          conflictHtml;
+        drWrap.appendChild(box);
+
+        document.getElementById("dr-man-" + g.key).onchange = function(e) {
+          ov.manual = e.target.checked;
+          if (ov.manual) {
+            if (!ov.period) ov.period = off.period || "";
+            if (!ov.date) ov.date = off.date || "";
+          }
+          renderOverrides();
+        };
+        document.getElementById("dr-copy-" + g.key).onclick = function() {
+          ov.period = off.period || "";
+          ov.date = off.date || "";
+          ov.numbers = (off.numbers || []).slice();
+          ov.special = off.special || "";
+          ov.manual = true;
+          renderOverrides();
+        };
+        document.getElementById("dr-p-" + g.key).oninput = function(e) { ov.period = e.target.value.trim(); };
+        document.getElementById("dr-d-" + g.key).oninput = function(e) { ov.date = e.target.value; };
+        box.querySelectorAll(".num-input").forEach(function(inp) {
+          inp.oninput = function() {
+            const val = inp.value.replace(/\D/g, "");
+            inp.value = val;
+            if (inp.getAttribute("data-sp")) {
+              ov.special = val;
+            } else {
+              ov.numbers[Number(inp.getAttribute("data-idx"))] = val;
+            }
+          };
+        });
+      });
+    }
+
+    const THEME_LABELS = {
+      classic: "平日經典版",
+      ram_cny: "過年期間（金羊獻瑞・賀歲）",
+      ram_spring: "新春期間（金羊獻瑞・開春）"
+    };
+
+    function getTaipeiTodayStr() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const tw = new Date(utcMs + 8 * 3600000);
+      return tw.getFullYear() + "-" + String(tw.getMonth() + 1).padStart(2, "0") + "-" + String(tw.getDate()).padStart(2, "0");
+    }
+
+    function dateInRange(targetStr, startStr, endStr) {
+      if (!targetStr || !startStr || !endStr) return false;
+      return startStr <= endStr ? (targetStr >= startStr && targetStr <= endStr) : (targetStr >= startStr || targetStr <= endStr);
+    }
+
+    function evalThemeForDate(dateStr, ignoreManual) {
+      const t = state.config.themes || {};
+      const def = THEME_LABELS[t.default_theme] ? t.default_theme : "classic";
+      if (!ignoreManual && t.mode === "manual" && t.manual_theme) {
+        if (THEME_LABELS[t.manual_theme]) {
+          return { id: t.manual_theme, label: THEME_LABELS[t.manual_theme], reason: "手動鎖定" };
+        }
+        return { id: t.manual_theme, label: "未知主題（" + t.manual_theme + "）", reason: "保留原值，請確認設定" };
+      }
+      const list = Array.isArray(t.schedules) ? t.schedules : [];
+      for (let i = 0; i < list.length; i++) {
+        const s = list[i];
+        if (!s || s.enabled === false) continue;
+        if (dateInRange(dateStr, s.start, s.end)) {
+          if (THEME_LABELS[s.theme]) {
+            return { id: s.theme, label: THEME_LABELS[s.theme], reason: "排程命中：" + (s.name || "節日排程") };
+          }
+          return { id: s.theme || def, label: "未知主題（" + (s.theme || "") + "）", reason: "保留原值，請確認設定" };
+        }
+      }
+      return { id: def, label: THEME_LABELS[def], reason: "預設平日版" };
+    }
+
+    function updateThemeActiveBadge() {
+      const el = document.getElementById("theme-active-badge");
+      if (!el) return;
+      const r = evalThemeForDate(getTaipeiTodayStr(), false);
+      el.textContent = "目前生效：" + r.label + "（" + r.reason + "）";
+      el.className = "badge " + (r.reason === "手動鎖定" ? "manual" : "auto");
+    }
+
+    function updateThemePreviewSummary() {
+      const inp = document.getElementById("theme-preview-date");
+      const out = document.getElementById("theme-preview-result");
+      if (!inp || !out) return;
+      if (!inp.value) inp.value = getTaipeiTodayStr();
+      const r = evalThemeForDate(inp.value, true);
+      out.textContent = inp.value + " 將顯示：" + r.label + "（" + r.reason + "）";
+    }
+
+    function openThemePreviewTab() {
+      const inp = document.getElementById("theme-preview-date");
+      const d = (inp && inp.value) || getTaipeiTodayStr();
+      window.open("/?preview_date=" + encodeURIComponent(d), "_blank");
+    }
+
+    function onThemeModeChange() {
+      const isManual = document.getElementById("tm-manual").checked;
+      state.config.themes.mode = isManual ? "manual" : "auto";
+      updateThemeActiveBadge();
+    }
+
+    function quickLockTheme(themeId) {
+      state.config.themes.mode = "manual";
+      state.config.themes.manual_theme = themeId;
+      document.getElementById("tm-manual").checked = true;
+      updateThemeActiveBadge();
+      showToast("已選擇手動鎖定「" + THEME_LABELS[themeId] + "」，記得按「儲存並立即套用」");
+    }
+
+    function addThemeSchedule() {
+      state.config.themes.schedules.push({
+        id: "sch_" + Date.now(),
+        enabled: true,
+        name: "新節日排程",
+        start: getTaipeiTodayStr(),
+        end: getTaipeiTodayStr(),
+        theme: "ram_cny",
+        marquee_text: "",
+        notice_title: "",
+        notice_body: ""
+      });
+      renderThemeSchedules();
+      updateThemeActiveBadge();
+      updateThemePreviewSummary();
+    }
+
+    function renderThemeSchedules() {
+      const wrap = document.getElementById("theme-schedule-list");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      const list = state.config.themes.schedules || [];
+      list.forEach(function(s, idx) {
+        const mq = String(s.marquee_text || "");
+        const box = document.createElement("div");
+        box.className = "draw-box";
+        box.innerHTML =
+          '<div class="draw-head">' +
+            '<label class="inline"><input type="checkbox" ' + (s.enabled !== false ? "checked" : "") + ' data-tact="enabled" data-i="' + idx + '" />' +
+              '<input type="text" value="' + String(s.name || "").replace(/"/g, "&quot;") + '" data-tact="name" data-i="' + idx + '" style="width:220px;font-weight:700;" />' +
+            '</label>' +
+            '<div style="display:flex;gap:6px;align-items:center;">' +
+              '<button class="btn sm secondary" data-tact="up" data-i="' + idx + '">↑</button>' +
+              '<button class="btn sm secondary" data-tact="down" data-i="' + idx + '">↓</button>' +
+              '<button class="btn danger" data-tact="del" data-i="' + idx + '">刪除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="row" style="margin-bottom:8px;">' +
+            '<div class="field"><span>開始日期</span><input type="date" value="' + (s.start || "") + '" data-tact="start" data-i="' + idx + '" /></div>' +
+            '<div class="field"><span>結束日期</span><input type="date" value="' + (s.end || "") + '" data-tact="end" data-i="' + idx + '" /></div>' +
+            '<div class="field"><span>套用主題</span>' +
+              '<select data-tact="theme" data-i="' + idx + '" style="background:var(--input-bg);color:var(--text);border:1px solid rgba(245,207,115,0.32);border-radius:8px;padding:8px 10px;font-size:14px;">' +
+                (!THEME_LABELS[s.theme] && s.theme ? '<option value="' + String(s.theme).replace(/"/g, "&quot;") + '" selected>未知主題（保留原值：' + String(s.theme) + '）</option>' : '') +
+                '<option value="classic"' + (s.theme === "classic" ? " selected" : "") + '>平日經典版</option>' +
+                '<option value="ram_cny"' + (s.theme === "ram_cny" ? " selected" : "") + '>過年期間（金羊獻瑞・賀歲）</option>' +
+                '<option value="ram_spring"' + (s.theme === "ram_spring" ? " selected" : "") + '>新春期間（金羊獻瑞・開春）</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field" style="margin-bottom:8px;">' +
+            '<span>連動跑馬燈標語（選填，置頂於節日期間輪播，限 26 字）</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+              '<input type="text" maxlength="26" value="' + mq.replace(/"/g, "&quot;") + '" data-tact="marquee_text" data-i="' + idx + '" style="flex:1;" placeholder="留空則維持原本跑馬燈" />' +
+              '<span class="char-count' + (mq.length >= 26 ? " limit" : "") + '" id="tsch-cnt-' + idx + '">' + mq.length + ' / 26</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid2">' +
+            '<div class="field"><span>連動公告標題（選填）</span><input type="text" value="' + String(s.notice_title || "").replace(/"/g, "&quot;") + '" data-tact="notice_title" data-i="' + idx + '" placeholder="留空則維持原本標題" /></div>' +
+            '<div class="field"><span>連動公告內容（選填）</span><input type="text" value="' + String(s.notice_body || "").replace(/"/g, "&quot;") + '" data-tact="notice_body" data-i="' + idx + '" placeholder="留空則維持原本公告" /></div>' +
+          '</div>';
+        wrap.appendChild(box);
+      });
+
+      wrap.querySelectorAll("input, select, button").forEach(function(el) {
+        const act = el.getAttribute("data-tact");
+        const i = Number(el.getAttribute("data-i"));
+        if (!act) return;
+        if (act === "enabled") el.onchange = function() { list[i].enabled = el.checked; updateThemeActiveBadge(); updateThemePreviewSummary(); };
+        if (act === "name") el.oninput = function() { list[i].name = el.value; updateThemeActiveBadge(); updateThemePreviewSummary(); };
+        if (act === "start") el.onchange = function() { list[i].start = el.value; updateThemeActiveBadge(); updateThemePreviewSummary(); };
+        if (act === "end") el.onchange = function() { list[i].end = el.value; updateThemeActiveBadge(); updateThemePreviewSummary(); };
+        if (act === "theme") el.onchange = function() { list[i].theme = el.value; updateThemeActiveBadge(); updateThemePreviewSummary(); };
+        if (act === "marquee_text") el.oninput = function() {
+          if (el.value.length > 26) el.value = el.value.slice(0, 26);
+          list[i].marquee_text = el.value;
+          updateCharCount(document.getElementById("tsch-cnt-" + i), el.value.length);
+        };
+        if (act === "notice_title") el.oninput = function() { list[i].notice_title = el.value; };
+        if (act === "notice_body") el.oninput = function() { list[i].notice_body = el.value; };
+        if (act === "up") el.onclick = function() {
+          if (i > 0) { const tmp = list[i - 1]; list[i - 1] = list[i]; list[i] = tmp; renderThemeSchedules(); updateThemeActiveBadge(); updateThemePreviewSummary(); }
+        };
+        if (act === "down") el.onclick = function() {
+          if (i < list.length - 1) { const tmp = list[i + 1]; list[i + 1] = list[i]; list[i] = tmp; renderThemeSchedules(); updateThemeActiveBadge(); updateThemePreviewSummary(); }
+        };
+        if (act === "del") el.onclick = function() {
+          list.splice(i, 1); renderThemeSchedules(); updateThemeActiveBadge(); updateThemePreviewSummary();
+        };
+      });
+    }
+
+    function resetAllManual() {
+      ["power", "lotto"].forEach(function(k) { state.config.overrides.jackpots[k].manual = false; });
+      GAMES.forEach(function(g) { state.config.overrides.draws[g.key].manual = false; });
+      renderOverrides();
+      showToast("已切換回官方自動模式，記得點右上角「儲存並立即套用」");
+    }
+
+    function applyStateToUI(data) {
+      state.lottery = data.lottery || {};
+      state.config = ensureConfigDefaults(data.config || {});
+      state.sync_status = data.sync_status || state.sync_status || {};
+      if (data.schedule_stage) state.schedule_stage = data.schedule_stage;
+      renderDualStagePanel();
+
+      state.version = data.version || state.version || "";
+      const updated = state.lottery.updated_at || "尚無紀錄";
+      const verTag = state.version ? "版本 " + state.version + " · " : "";
+      document.getElementById("sync-meta").textContent = verTag + "最後同步：" + updated.replace("T", " ").slice(0, 19);
+      document.getElementById("log-box").textContent = (data.log_tail || []).join("\n") || "（尚無 sync.log 紀錄）";
+      renderSyncBanner(state.sync_status, false);
+
+      document.getElementById("mq-enabled").checked = Boolean(state.config.marquee.enabled);
+      document.getElementById("mq-interval").value = state.config.marquee.interval_sec || 5;
+      document.getElementById("mq-fontsize").value = state.config.marquee.font_size || 56;
+      document.getElementById("mq-urgent-enabled").checked = Boolean(state.config.marquee.urgent_enabled);
+      const urgentEl = document.getElementById("mq-urgent-text");
+      urgentEl.value = state.config.marquee.urgent_text || "";
+      updateCharCount(document.getElementById("mq-urgent-count"), urgentEl.value.length);
+      renderMarqueeList();
+
+      document.getElementById("nc-enabled").checked = Boolean(state.config.notice_card.enabled);
+      document.getElementById("nc-show-today").checked = Boolean(state.config.notice_card.show_today_draws);
+      document.getElementById("nc-title").value = state.config.notice_card.title || "";
+      document.getElementById("nc-body").value = state.config.notice_card.body || "";
+
+      document.getElementById("disc-enabled").checked = Boolean(state.config.disclaimer.enabled);
+      document.getElementById("disc-text").value = state.config.disclaimer.text || "";
+
+      const tm = state.config.themes || {};
+      document.getElementById(tm.mode === "manual" ? "tm-manual" : "tm-auto").checked = true;
+      renderThemeSchedules();
+      updateThemeActiveBadge();
+      updateThemePreviewSummary();
+
+      const sp = state.config.screen_protect || {};
+      const spPs = sp.pixel_shift || {};
+      const spDm = sp.dimming || {};
+      const spSd = sp.second_desktop || {};
+      const setChk = function(id, v) { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+      const setVal = function(id, v) { const el = document.getElementById(id); if (el) el.value = v; };
+      setChk("sp-ps-enabled", spPs.enabled !== false);
+      setVal("sp-ps-interval", spPs.interval_sec || 300);
+      setVal("sp-ps-offset", spPs.offset_px || 3);
+      setChk("sp-dm-enabled", spDm.enabled !== false);
+      setVal("sp-dm-brightness", spDm.off_peak_brightness || 0.9);
+      setVal("sp-dm-peak-start", spDm.peak_start || "19:30");
+      setVal("sp-dm-peak-end", spDm.peak_end || "22:30");
+      setChk("sp-sd-enabled", spSd.enabled !== false);
+      setVal("sp-sd-mode", spSd.mode || "auto");
+      setVal("sp-sd-board-sec", spSd.board_duration_sec || 600);
+      setVal("sp-sd-stay-sec", spSd.stay_duration_sec || 30);
+      setVal("sp-sd-poster-sec", spSd.poster_interval_sec || 10);
+      setVal("sp-sd-pause-start", spSd.pause_start || "20:30");
+      setVal("sp-sd-pause-end", spSd.pause_end || "22:10");
+      setVal("sp-sd-iframe-url", spSd.iframe_url || "");
+      setVal("sp-sd-promo-title", spSd.promo_title || "今日頭獎與開獎提醒");
+      setVal("sp-sd-promo-subtitle", spSd.promo_subtitle || "歡迎至櫃檯選購，祝您中大獎！");
+
+      renderPinPanel();
+      renderOverrides();
+    }
+
+    function collectConfig() {
+      const c = JSON.parse(JSON.stringify(state.config));
+      c.marquee.enabled = document.getElementById("mq-enabled").checked;
+      c.marquee.interval_sec = Number(document.getElementById("mq-interval").value) || 5;
+      c.marquee.font_size = Number(document.getElementById("mq-fontsize").value) || 56;
+      c.marquee.urgent_enabled = document.getElementById("mq-urgent-enabled").checked;
+      c.marquee.urgent_text = String(document.getElementById("mq-urgent-text").value || "").slice(0, MAX_MARQUEE_CHARS);
+      c.marquee.items = (c.marquee.items || []).map(function(it) {
+        return Object.assign({}, it, { text: String((it && it.text) || "").slice(0, MAX_MARQUEE_CHARS) });
+      });
+
+      c.notice_card.enabled = document.getElementById("nc-enabled").checked;
+      c.notice_card.show_today_draws = document.getElementById("nc-show-today").checked;
+      c.notice_card.title = document.getElementById("nc-title").value;
+      c.notice_card.body = document.getElementById("nc-body").value;
+
+      c.disclaimer.enabled = document.getElementById("disc-enabled").checked;
+      c.disclaimer.text = document.getElementById("disc-text").value;
+
+      GAMES.forEach(function(g) {
+        const o = c.overrides.draws[g.key];
+        if (o.manual) {
+          o.numbers = o.numbers.slice(0, g.mainCount).map(function(n) {
+            return g.pad === 2 ? String(n || "0").padStart(2, "0") : String(n || "0").slice(-1);
+          });
+          if (g.hasSpecial) o.special = String(o.special || "0").padStart(2, "0");
+        }
+      });
+      ["power", "lotto"].forEach(function(k) {
+        const j = c.overrides.jackpots[k];
+        if (j.manual) {
+          j.billions = String(j.billions || "0").padStart(2, "0").slice(-2);
+          j.tail = String(j.tail || "0").padStart(8, "0").slice(-8);
+        }
+      });
+
+      c.themes = c.themes || { mode: "auto", default_theme: "classic", manual_theme: "classic", schedules: [] };
+      c.themes.schedules = (c.themes.schedules || []).map(function(s) {
+        return Object.assign({}, s, { marquee_text: String((s && s.marquee_text) || "").slice(0, MAX_MARQUEE_CHARS) });
+      });
+      const setupEl = document.getElementById("new-pin-setup");
+      const changeEl = document.getElementById("new-pin");
+      c.admin_pin = state.config._has_pin
+        ? (changeEl ? changeEl.value.trim() : "")
+        : (setupEl ? setupEl.value.trim() : "");
+      const getChk = function(id, fb) { const el = document.getElementById(id); return el ? el.checked : fb; };
+      const getVal = function(id, fb) { const el = document.getElementById(id); return el ? el.value : fb; };
+      c.screen_protect = {
+        pixel_shift: {
+          enabled: getChk("sp-ps-enabled", true),
+          interval_sec: Math.max(30, Number(getVal("sp-ps-interval", 300)) || 300),
+          offset_px: Math.max(1, Math.min(8, Number(getVal("sp-ps-offset", 3)) || 3))
+        },
+        dimming: {
+          enabled: getChk("sp-dm-enabled", true),
+          off_peak_brightness: Math.max(0.75, Math.min(1, Number(getVal("sp-dm-brightness", 0.9)) || 0.9)),
+          peak_start: String(getVal("sp-dm-peak-start", "19:30")).trim() || "19:30",
+          peak_end: String(getVal("sp-dm-peak-end", "22:30")).trim() || "22:30"
+        },
+        second_desktop: {
+          enabled: getChk("sp-sd-enabled", true),
+          mode: String(getVal("sp-sd-mode", "auto") || "auto"),
+          board_duration_sec: Math.max(60, Number(getVal("sp-sd-board-sec", 600)) || 600),
+          stay_duration_sec: Math.max(10, Number(getVal("sp-sd-stay-sec", 30)) || 30),
+          poster_interval_sec: Math.max(4, Number(getVal("sp-sd-poster-sec", 10)) || 10),
+          pause_start: String(getVal("sp-sd-pause-start", "20:30")).trim() || "20:30",
+          pause_end: String(getVal("sp-sd-pause-end", "22:10")).trim() || "22:10",
+          iframe_url: String(getVal("sp-sd-iframe-url", "")).trim(),
+          promo_title: String(getVal("sp-sd-promo-title", "今日頭獎與開獎提醒")).trim(),
+          promo_subtitle: String(getVal("sp-sd-promo-subtitle", "歡迎至櫃檯選購，祝您中大獎！")).trim()
+        }
+      };
+      return c;
+    }
+
+    function exportConfig() {
+      const data = collectConfig();
+      // 匯出時不含明文 PIN 碼，避免備份檔外流密碼
+      delete data.admin_pin;
+      delete data._has_pin;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = "lottery-board-config-" + today + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已匯出設定備份（不含 PIN 碼）");
+    }
+
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || typeof parsed !== "object" || (!parsed.marquee && !parsed.overrides && !parsed.notice_card)) {
+            throw new Error("檔案格式不符，請選擇先前匯出的 config.json 備份檔");
+          }
+          const keepHasPin = state.config._has_pin;
+          state.config = ensureConfigDefaults(parsed);
+          state.config._has_pin = keepHasPin;
+          applyStateToUI({ lottery: state.lottery, config: state.config, log_tail: document.getElementById("log-box").textContent.split("\n") });
+          showToast("已匯入備份內容！請確認後按「儲存並立即套用」寫入系統");
+        } catch (err) {
+          showToast("匯入失敗：" + err.message, true);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    async function loadState() {
+      const res = await fetch("/api/state?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("無法連線後台 API（請確認已啟動 server.py）");
+      const data = await res.json();
+      applyStateToUI(data);
+    }
+
+    function renderPinPanel() {
+      const hasPin = Boolean(state.config && state.config._has_pin);
+      const badge = document.getElementById("pin-status-badge");
+      const setupPanel = document.getElementById("pin-setup-panel");
+      const activePanel = document.getElementById("pin-active-panel");
+      if (badge) {
+        badge.textContent = hasPin ? "已啟用保護" : "目前未啟用";
+        badge.className = "badge " + (hasPin ? "manual" : "auto");
+      }
+      if (setupPanel) setupPanel.style.display = hasPin ? "none" : "block";
+      if (activePanel) activePanel.style.display = hasPin ? "block" : "none";
+      if (!hasPin) togglePinChangeRow(false);
+    }
+
+    function togglePinChangeRow(forceOpen) {
+      const row = document.getElementById("pin-change-row");
+      if (!row) return;
+      const next = typeof forceOpen === "boolean" ? forceOpen : (row.style.display === "none");
+      row.style.display = next ? "flex" : "none";
+      if (!next) {
+        const np = document.getElementById("new-pin");
+        if (np) np.value = "";
+      }
+    }
+
+    function enablePinQuick() {
+      const inp = document.getElementById("new-pin-setup");
+      const val = inp ? inp.value.trim() : "";
+      if (!val) {
+        showToast("請先輸入要設定的新密碼", true);
+        if (inp) inp.focus();
+        return;
+      }
+      saveConfig({ customSuccessMsg: "密碼鎖已啟用！之後儲存或同步時需輸入此密碼" });
+    }
+
+    function changePinQuick() {
+      const authEl = document.getElementById("auth-pin");
+      const newEl = document.getElementById("new-pin");
+      if (!authEl || !authEl.value.trim()) {
+        showToast("請先輸入「目前密碼」", true);
+        if (authEl) authEl.focus();
+        return;
+      }
+      if (!newEl || !newEl.value.trim()) {
+        showToast("請輸入「新密碼」", true);
+        if (newEl) newEl.focus();
+        return;
+      }
+      saveConfig({ customSuccessMsg: "密碼已更新！請改用新密碼操作" });
+    }
+
+    function disablePinQuick() {
+      const authEl = document.getElementById("auth-pin");
+      if (!authEl || !authEl.value.trim()) {
+        showToast("請先輸入「目前密碼」才能關閉密碼鎖", true);
+        if (authEl) authEl.focus();
+        return;
+      }
+      if (!window.confirm("確定要關閉後台密碼鎖嗎？關閉後任何人都能直接儲存設定與同步資料。")) return;
+      saveConfig({ clearPin: true, customSuccessMsg: "已關閉密碼鎖，目前不需密碼即可儲存與同步" });
+    }
+
+    async function saveConfig(opts) {
+      const options = opts || {};
+      try {
+        const authEl = document.getElementById("auth-pin");
+        const payload = {
+          pin: (state.config._has_pin && authEl) ? authEl.value.trim() : "",
+          clear_pin: Boolean(options.clearPin),
+          base_updated_at: String(state.config._updated_at || ""),
+          config: collectConfig()
+        };
+        const res = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const out = await res.json();
+        if (res.status === 429) {
+          const waitSec = out.retry_after ? "（約 " + out.retry_after + " 秒後可重試）" : "";
+          throw new Error((out.error || "PIN 碼錯誤次數過多，已暫時鎖定。") + waitSec);
+        }
+        if (res.status === 409) throw new Error(out.error || "設定剛被另一個分頁修改，請先重新整理後再儲存。");
+        if (!res.ok || !out.ok) throw new Error(out.error || "儲存失敗");
+        const setupEl = document.getElementById("new-pin-setup");
+        const changeEl = document.getElementById("new-pin");
+        if (setupEl) setupEl.value = "";
+        if (changeEl) changeEl.value = "";
+        if (options.clearPin && authEl) authEl.value = "";
+        togglePinChangeRow(false);
+        showToast(options.customSuccessMsg || "已儲存！前台看板將於 10 秒內自動更新");
+        await loadState();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function renderDualStagePanel() {
+      const badge = document.getElementById("dual-stage-badge");
+      const summary = document.getElementById("dual-stage-summary");
+      if (!badge || !summary) return;
+      const stg = state.schedule_stage || {};
+      const phase = stg.stage || "idle";
+      const phaseMap = {
+        provisional_fast: { cls: "manual", label: "階段一・快輪詢 (60s)" },
+        provisional_slow: { cls: "single", label: "階段一・降頻輪詢 (180s)" },
+        official_monitor: { cls: "auto", label: "階段二・官方監測 (60s)" },
+        idle: { cls: "auto", label: "非開獎時段待命" }
+      };
+      const meta = phaseMap[phase] || phaseMap.idle;
+      badge.className = "badge " + meta.cls;
+      badge.textContent = meta.label;
+
+      const gameNames = { power: "威力彩", lotto: "大樂透", star3: "3星彩", star4: "4星彩", daily539: "今彩539" };
+      const todayGames = Array.isArray(stg.scheduled_games) && stg.scheduled_games.length
+        ? stg.scheduled_games.map(function(k) { return gameNames[k] || k; }).join("、")
+        : "今日休市";
+      const sInfo = state.sync_status || {};
+      const lastStage = sInfo.stage === "provisional" ? "過渡雙輪詢（auzo＋pilio）" : "官方 API 同步";
+      const conflictNote = (Array.isArray(sInfo.conflict_games) && sInfo.conflict_games.length)
+        ? (" ｜ ⚠️ 衝突彩種：" + sInfo.conflict_games.map(function(k) { return gameNames[k] || k; }).join("、") + "（已暫停自動對獎）")
+        : "";
+      const errNote = sInfo.raw_error ? (" ｜ ⚠️ 來源異常：" + sInfo.raw_error) : "";
+      const srcNote = (state.lottery && state.lottery.source) ? (" ｜ 資料來源：" + state.lottery.source) : "";
+      summary.textContent = "今日應開獎彩種：" + todayGames + " ｜ 最近一次模式：" + lastStage + srcNote + conflictNote + errNote;
+    }
+
+    async function triggerProvisionalSync() {
+      if (syncInFlight) return;
+      syncInFlight = true;
+      const btn = document.getElementById("btn-sync-provisional");
+      if (btn) { btn.disabled = true; btn.textContent = "抓取 auzo＋pilio 中..."; }
+      try {
+        showToast("正在同步 auzo.tw 與 pilio.idv.tw 過渡資料...");
+        const authEl = document.getElementById("auth-pin");
+        const res = await fetch("/api/sync_provisional", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: (state.config._has_pin && authEl) ? authEl.value.trim() : "" })
+        });
+        const out = await res.json();
+        if (out.log_tail) document.getElementById("log-box").textContent = out.log_tail.join("\n");
+        if (out.sync_status) state.sync_status = out.sync_status;
+        if (out.schedule_stage) state.schedule_stage = out.schedule_stage;
+        if (!res.ok || !out.ok) {
+          renderDualStagePanel();
+          showToast(out.message || out.error || "過渡來源暫時無法連線", true);
+          return;
+        }
+        state.lottery = out.lottery || state.lottery;
+        document.getElementById("sync-meta").textContent = "最後同步：" + (state.lottery.updated_at || "").replace("T", " ").slice(0, 19);
+        renderOverrides();
+        renderDualStagePanel();
+        showToast(out.message || "過渡雙輪詢完成！");
+      } catch (err) {
+        showToast(err.message || "無法連線本機伺服器", true);
+      } finally {
+        syncInFlight = false;
+        if (btn) { btn.disabled = false; btn.textContent = "測試過渡雙輪詢（auzo＋pilio）"; }
+      }
+    }
+
+    async function triggerSync(isAuto) {
+      if (syncInFlight) return;
+      syncInFlight = true;
+      const wasWarn = state.sync_status && state.sync_status.ok === false;
+      try {
+        if (!isAuto) showToast("正在向台灣彩券官方 API 抓取資料...");
+        const res = await fetch("/api/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: (state.config._has_pin && document.getElementById("auth-pin")) ? document.getElementById("auth-pin").value.trim() : "" })
+        });
+        const out = await res.json();
+        if (out.log_tail) {
+          document.getElementById("log-box").textContent = out.log_tail.join("\n");
+        }
+        if (out.sync_status) {
+          state.sync_status = out.sync_status;
+        }
+        if (res.status === 429) {
+          const waitSec = out.retry_after ? "（約 " + out.retry_after + " 秒後可重試）" : "";
+          if (!isAuto) showToast((out.error || "PIN 碼錯誤次數過多，已暫時鎖定。") + waitSec, true);
+          return;
+        }
+        if (!res.ok || !out.ok) {
+          renderSyncBanner(state.sync_status, false);
+          retryCountdown = AUTO_RETRY_SEC;
+          updateRetryCountdownText();
+          if (!isAuto) {
+            showToast(out.message || out.error || "暫時無法連線台彩官方，系統將於 30 秒後自動重試", true);
+          }
+          return;
+        }
+        state.lottery = out.lottery || state.lottery;
+        state.sync_status = out.sync_status || { ok: true, last_success_at: state.lottery.updated_at, has_cache: true };
+        document.getElementById("sync-meta").textContent = "最後同步：" + (state.lottery.updated_at || "").replace("T", " ").slice(0, 19);
+        renderOverrides();
+        renderSyncBanner(state.sync_status, false);
+        showToast(wasWarn ? "網路已恢復，已自動更新台彩官方最新資料！" : "官方最新開獎資料同步完成！");
+      } catch (err) {
+        if (!isAuto) {
+          showToast(err.message || "無法連線本機伺服器，請確認 server.py 是否啟動", true);
+        }
+        renderSyncBanner(null, true);
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", function() {
+      const urgentInput = document.getElementById("mq-urgent-text");
+      if (urgentInput) {
+        urgentInput.addEventListener("input", function() {
+          if (urgentInput.value.length > MAX_MARQUEE_CHARS) {
+            urgentInput.value = urgentInput.value.slice(0, MAX_MARQUEE_CHARS);
+          }
+          updateCharCount(document.getElementById("mq-urgent-count"), urgentInput.value.length);
+        });
+      }
+      loadState().catch(function(err) {
+        document.getElementById("log-box").textContent = err.message;
+        renderSyncBanner(null, true);
+        showToast(err.message, true);
+      });
+    });
+  </script>
+</body>
+</html>

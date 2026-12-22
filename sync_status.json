@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "stage": "official",
+  "source_status": "ok",
+  "checked_at": "2026-12-22T11:27:06.353972+08:00",
+  "last_success_at": "2026-12-22T11:27:06.353972+08:00",
+  "message": "台彩官方 TLCAPIWeB 連線正常，已原子寫入最新開獎資料。",
+  "raw_error": "",
+  "has_cache": true
+}

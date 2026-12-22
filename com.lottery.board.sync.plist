@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.lottery.board.sync</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>__BOARD_DIR__/sync_lottery.py</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__BOARD_DIR__</string>
+
+  <!-- 每 3600 秒（1 小時）執行一次 -->
+  <key>StartInterval</key>
+  <integer>3600</integer>
+
+  <!-- 載入時先跑一次 -->
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>__BOARD_DIR__/launchd_out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>__BOARD_DIR__/launchd_err.log</string>
+</dict>
+</plist>

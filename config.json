@@ -1,0 +1,180 @@
+{
+  "marquee": {
+    "enabled": true,
+    "interval_sec": 5,
+    "font_size": 60,
+    "urgent_enabled": false,
+    "urgent_text": "公告：營業時間異動，老闆中頭彩退休了!!詳情請看新聞",
+    "items": [
+      {
+        "text": "刮刮樂，一刮即中！快快來刮出您的好手氣！",
+        "enabled": true
+      },
+      {
+        "text": "財神到好運來，祝您中大獎、福氣滿滿滿！",
+        "enabled": true
+      },
+      {
+        "text": "威力彩、大樂透、今彩539 最新開獎號碼即時更新",
+        "enabled": true
+      }
+    ]
+  },
+  "disclaimer": {
+    "enabled": true,
+    "text": "實際開獎號碼與獎金以台灣彩券官方公告為準｜未滿 18 歲不得購買或兌領彩券｜敬請量力而為"
+  },
+  "notice_card": {
+    "enabled": true,
+    "title": "今日開獎與門市公告",
+    "body": "開獎預告 今彩539、3星彩、4星彩 每日開獎\n實際開獎結果以台灣彩券官方公告為準",
+    "show_today_draws": true
+  },
+  "overrides": {
+    "jackpots": {
+      "power": {
+        "manual": false,
+        "billions": "01",
+        "tail": "74345616"
+      },
+      "lotto": {
+        "manual": false,
+        "billions": "00",
+        "tail": "21389339"
+      }
+    },
+    "draws": {
+      "power": {
+        "manual": false,
+        "period": "",
+        "date": "",
+        "numbers": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06"
+        ],
+        "special": "01"
+      },
+      "lotto": {
+        "manual": false,
+        "period": "",
+        "date": "",
+        "numbers": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06"
+        ],
+        "special": "01"
+      },
+      "star3": {
+        "manual": false,
+        "period": "",
+        "date": "",
+        "numbers": [
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "star4": {
+        "manual": false,
+        "period": "",
+        "date": "",
+        "numbers": [
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "daily539": {
+        "manual": false,
+        "period": "",
+        "date": "",
+        "numbers": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05"
+        ]
+      }
+    }
+  },
+  "admin_pin": "",
+  "themes": {
+    "mode": "manual",
+    "default_theme": "classic",
+    "manual_theme": "classic",
+    "schedules": [
+      {
+        "id": "cny",
+        "enabled": true,
+        "name": "過年期間（金羊獻瑞・賀歲）",
+        "start": "2027-02-05",
+        "end": "2027-02-12",
+        "theme": "ram_cny",
+        "marquee_text": "金羊獻瑞賀新春，祝您財源廣進中大獎！",
+        "notice_title": "春節賀歲與門市公告",
+        "notice_body": "恭賀新喜！春節期間歡迎光臨，祝您開春鴻運、大獎連連！"
+      },
+      {
+        "id": "spring",
+        "enabled": true,
+        "name": "新春期間（金羊獻瑞・開春）",
+        "start": "2027-02-13",
+        "end": "2027-02-28",
+        "theme": "ram_spring",
+        "marquee_text": "開春迎財好手氣，金羊報喜福氣滿滿！",
+        "notice_title": "新春開運與門市公告",
+        "notice_body": "新春期間天天好運到！實際開獎與營業時間請以門市公告為準。"
+      }
+    ]
+  },
+  "screen_protect": {
+    "pixel_shift": {
+      "enabled": true,
+      "interval_sec": 300,
+      "offset_px": 3
+    },
+    "dimming": {
+      "enabled": true,
+      "off_peak_brightness": 0.9,
+      "peak_start": "19:30",
+      "peak_end": "22:30"
+    },
+    "second_desktop": {
+      "enabled": true,
+      "mode": "auto",
+      "board_duration_sec": 600,
+      "stay_duration_sec": 30,
+      "poster_interval_sec": 10,
+      "pause_start": "20:30",
+      "pause_end": "22:10",
+      "iframe_url": "",
+      "promo_title": "今日頭獎與開獎提醒",
+      "promo_subtitle": "歡迎至櫃檯選購，祝您中大獎！"
+    }
+  },
+  "jackpot_highlight_threshold": 100000000,
+  "carousel": {
+    "enabled": true,
+    "interval_sec": 8,
+    "games": [
+      "lotto",
+      "power",
+      "daily539"
+    ]
+  },
+  "compliance_marquee": {
+    "enabled": true,
+    "text": "未滿18歲不得購買或兌領彩券｜敬請量力而為｜實際開獎號碼與獎金以台灣彩券官方公告為準"
+  },
+  "_updated_at": "2026-12-20T16:51:28.397762+08:00"
+}

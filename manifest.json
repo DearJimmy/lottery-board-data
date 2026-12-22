@@ -1,0 +1,20 @@
+{
+  "name": "台灣彩券開獎資訊電子看板",
+  "short_name": "台彩看板",
+  "description": "台灣彩券大樂透、威力彩、今彩539、3星彩、4星彩即時開獎資訊電子看板",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2c0204",
+  "theme_color": "#7f1016",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "/bg.png?v=2026.12.22-r02",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

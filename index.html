@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣彩券官方開獎資訊看板</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#7f1016" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #2c0204;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desktop-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      width: 200vw;
+      height: 100vh;
+      transform: translateX(0);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 1.2s ease;
+      will-change: transform, filter;
+    }
+    .desktop-track.show-secondary {
+      transform: translateX(-100vw);
+    }
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      flex: 0 0 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .stage-shift {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 2.2s ease-in-out;
+      will-change: transform;
+    }
+    .second-desktop {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      flex: 0 0 100vw;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #0f4c81 0%, #092540 55%, #051324 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sd-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #0b192c;
+      display: none;
+    }
+    .sd-poster-wrap {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #071324;
+    }
+    .sd-poster-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .sd-promo {
+      width: min(1440px, 92vw);
+      padding: 56px 64px;
+      border-radius: 36px;
+      background: linear-gradient(145deg, rgba(16, 72, 122, 0.92) 0%, rgba(10, 39, 72, 0.95) 100%);
+      border: 2px solid rgba(125, 211, 252, 0.45);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+      display: none;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .sd-promo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .sd-clock {
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 800;
+      color: #7dd3fc;
+      font-variant-numeric: tabular-nums;
+    }
+    .sd-date {
+      font-size: clamp(20px, 2vw, 28px);
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    .sd-promo-title {
+      font-size: clamp(36px, 4.2vw, 62px);
+      font-weight: 900;
+      color: #fef08a;
+      letter-spacing: 0.04em;
+    }
+    .sd-jp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .sd-jp-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      border-radius: 24px;
+      padding: 28px 32px;
+    }
+    .sd-jp-label {
+      font-size: clamp(20px, 1.8vw, 26px);
+      color: #bae6fd;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .sd-jp-amount {
+      font-size: clamp(36px, 3.6vw, 56px);
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .sd-promo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: clamp(18px, 1.8vw, 26px);
+      color: #e0f2fe;
+      font-weight: 700;
+    }
+    .sd-games-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sd-game-pill {
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      color: #fef08a;
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 800;
+    }
+    .sd-indicator {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 120;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      pointer-events: none;
+    }
+    .sd-indicator.show { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* 鎖定與 bg.png 完全一致的邏輯像素畫布 (2618 x 1472) */
+    .stage {
+      position: relative;
+      width: 2618px;
+      height: 1472px;
+      flex: 0 0 auto;
+      background: url("bg.png?v=2026.12.22-r02") 0 0 / 2618px 1472px no-repeat;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+      transform-origin: center center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* === 上方跑馬燈區（底圖已清成無字橫幅，直接透明置中顯示） === */
+    .marquee-box {
+      position: absolute;
+      left: 480px;
+      top: 108px;
+      width: 1658px;
+      height: 118px;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .marquee-box.hidden { display: none; }
+    .marquee-box.urgent {
+      background: linear-gradient(180deg, #d97706 0%, #b45309 55%, #92400e 100%);
+      box-shadow: inset 0 0 24px rgba(254, 240, 138, 0.45), 0 0 18px 6px rgba(180, 83, 9, 0.7);
+    }
+    .marquee-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .marquee-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 36px;
+      color: #fff6d2;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 3px 8px rgba(60, 4, 6, 0.75);
+      transform: translateY(100%);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    .marquee-slide.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .marquee-slide.exit {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+
+    /* === 頭獎 20 個獨立翻牌數字格（每格 1 字，無底色不遮擋原圖邊框） === */
+    .jp-digit {
+      position: absolute;
+      top: 373px;
+      height: 125px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff8e6;
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* === 5 組彩種卡片的金色標題列（期別 / 開獎日期） === */
+    .card-header {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      color: #211005;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .card-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .draw-status-pill {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      flex: 0 0 11px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+      vertical-align: middle;
+    }
+    .draw-status-pill.official {
+      background: #16a34a;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    .draw-status-pill.provisional {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    .draw-status-pill.provisional_single {
+      background: #eab308;
+      box-shadow: 0 0 8px rgba(234, 179, 8, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    .draw-status-pill.conflict {
+      background: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.95), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    .stage.layout-ram .draw-status-pill { width: 10px; height: 10px; flex: 0 0 10px; }
+    .token-ball.unknown svg circle {
+      stroke: #b45309;
+      stroke-width: 5;
+      stroke-dasharray: 14 9;
+    }
+    .token-ball.unknown span {
+      color: #78350f;
+      font-size: 70px;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+    }
+    .token-star.unknown span {
+      color: #fef08a;
+      font-size: 52px;
+    }
+    .notice-conflict-note {
+      margin-top: 8px;
+      font-size: 22px;
+      color: #fde68a;
+      font-weight: 700;
+      display: none;
+    }
+    .notice-conflict-note.show { display: block; }
+
+    /* === 5 組彩種卡片的球號 / 星星區（Logo 右側白色內框） === */
+    .card-balls {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .card-balls.tight {
+      justify-content: center;
+      gap: 4px;
+      padding: 0 2px;
+    }
+    .card-balls.spread {
+      justify-content: space-evenly;
+      padding: 0 20px;
+    }
+
+    .token-ball {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      flex: 0 0 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 8px rgba(40, 12, 0, 0.28));
+    }
+    .token-ball svg {
+      position: absolute;
+      inset: 0;
+      width: 128px;
+      height: 128px;
+      display: block;
+    }
+    .token-ball span {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 66px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .token-star {
+      position: relative;
+      width: 148px;
+      height: 142px;
+      flex: 0 0 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 8px rgba(50, 8, 8, 0.28));
+    }
+    .token-star svg {
+      position: absolute;
+      inset: 0;
+      width: 148px;
+      height: 142px;
+      display: block;
+    }
+    .token-star span {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      transform: translateY(6px);
+    }
+
+    /* === 右下角門市公告 & 今日開獎提示卡（與左欄 daily539 對齊） === */
+    .notice-card {
+      position: absolute;
+      left: 1346px;
+      top: 1165px;
+      width: 1174px;
+      height: 235px;
+      border-radius: 20px;
+      border: 4px solid #f0c464;
+      background: linear-gradient(180deg, rgba(110, 12, 16, 0.88) 0%, rgba(72, 6, 9, 0.92) 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 244, 196, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .notice-card.hidden { display: none; }
+    .notice-head {
+      height: 68px;
+      padding: 0 28px;
+      background: linear-gradient(180deg, #f7d67e 0%, #d39f39 100%);
+      color: #261104;
+      font-size: 36px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .today-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .today-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #7f1016;
+      color: #fff3c4;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .today-pill.rest {
+      background: rgba(65, 32, 8, 0.25);
+      color: #3e1e06;
+    }
+    .notice-body {
+      flex: 1;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      color: #fff4d4;
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.45;
+      white-space: pre-line;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* === 底部免責聲明 === */
+    .disclaimer-bar {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      bottom: 18px;
+      text-align: center;
+      color: rgba(255, 236, 186, 0.86);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+      z-index: 12;
+      pointer-events: none;
+    }
+    .disclaimer-bar.hidden { display: none; }
+
+    /* === 對齊檢視模式（按 G 鍵隱藏快捷切換） === */
+    .stage.calib::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background-image:
+        linear-gradient(to right, rgba(0, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 100px 100px;
+    }
+    .stage.calib .jp-digit { outline: 2px solid rgba(0, 255, 255, 0.9); background: rgba(0, 255, 255, 0.12); }
+    .stage.calib .card-header { outline: 2px solid rgba(255, 230, 0, 0.9); background: rgba(255, 230, 0, 0.12); }
+    .stage.calib .card-balls { outline: 2px solid rgba(0, 255, 120, 0.9); background: rgba(0, 255, 120, 0.08); }
+
+    /* === 節日主題視覺層（過年／新春） === */
+    .stage.theme-ram_cny {
+      box-shadow: 0 24px 90px rgba(180, 30, 20, 0.65), inset 0 0 0 10px rgba(245, 207, 115, 0.35);
+    }
+    .stage.theme-ram_cny .marquee-box {
+      box-shadow: inset 0 0 28px rgba(254, 240, 138, 0.28);
+    }
+    .stage.theme-ram_cny .notice-card {
+      border-color: #ffd86b;
+      box-shadow: 0 10px 30px rgba(120, 10, 10, 0.55), inset 0 0 24px rgba(251, 191, 36, 0.16);
+    }
+    .stage.theme-ram_spring {
+      box-shadow: 0 24px 90px rgba(217, 119, 6, 0.55), inset 0 0 0 10px rgba(253, 224, 71, 0.4);
+    }
+    .stage.theme-ram_spring .marquee-box {
+      box-shadow: inset 0 0 28px rgba(253, 230, 138, 0.35);
+    }
+    .stage.theme-ram_spring .notice-card {
+      border-color: #fde68a;
+      background: linear-gradient(180deg, rgba(128, 22, 16, 0.9) 0%, rgba(84, 14, 10, 0.93) 100%);
+    }
+    .theme-badge {
+      position: absolute;
+      bottom: 16px;
+      right: 28px;
+      z-index: 30;
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 2px solid #f7d67e;
+      background: linear-gradient(180deg, rgba(130, 12, 18, 0.92) 0%, rgba(82, 6, 10, 0.94) 100%);
+      color: #fff2be;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      display: none;
+      pointer-events: none;
+    }
+    .theme-badge.show { display: inline-flex; align-items: center; gap: 8px; }
+    .preview-pill {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 200;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(146, 64, 14, 0.94);
+      border: 1px solid #fde68a;
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+    .preview-pill.show { display: inline-block; }
+
+    /* === 金羊獻瑞主題：動態補上的標題與彩種標籤（經典版自動隱藏） === */
+    .ram-overlay {
+      display: none;
+      pointer-events: none;
+      z-index: 11;
+    }
+    .stage.layout-ram .ram-overlay {
+      display: flex;
+    }
+    .ram-jp-label {
+      position: absolute;
+      align-items: center;
+      justify-content: center;
+      color: #ffe8a3;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-shadow: 0 3px 8px rgba(40, 4, 4, 0.9);
+      top: 344px;
+      height: 44px;
+    }
+    .ram-yi {
+      position: absolute;
+      align-items: center;
+      justify-content: center;
+      color: #ffe8a3;
+      font-size: 28px;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(40, 4, 4, 0.9);
+      top: 422px;
+      height: 124px;
+      width: 34px;
+    }
+    /* === 金羊獻瑞主題：防止標頭換行、球體過大貼邊、跑馬燈爆框、底部免責壓紋 === */
+    .stage.layout-ram .card-header {
+      white-space: nowrap;
+      padding: 0 20px;
+      letter-spacing: 0;
+    }
+    .stage.layout-ram .card-balls.tight {
+      gap: 12px;
+      padding-left: 16px;
+    }
+    .stage.layout-ram .token-ball {
+      width: 108px;
+      height: 108px;
+      flex: 0 0 108px;
+    }
+    .stage.layout-ram .token-ball svg {
+      width: 108px;
+      height: 108px;
+    }
+    .stage.layout-ram .token-ball span {
+      font-size: 54px;
+    }
+    .stage.layout-ram .token-star {
+      width: 120px;
+      height: 114px;
+      flex: 0 0 120px;
+    }
+    .stage.layout-ram .token-star svg {
+      width: 120px;
+      height: 114px;
+    }
+    .stage.layout-ram .token-star span {
+      font-size: 38px;
+    }
+    .stage.layout-ram .marquee-slide {
+      padding: 0 28px;
+      letter-spacing: 0.02em;
+    }
+    .stage.layout-ram .disclaimer-bar {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      bottom: 14px;
+      width: fit-content;
+      max-width: 92%;
+      padding: 5px 22px;
+      border-radius: 999px;
+      background: rgba(54, 4, 6, 0.8);
+      border: 1px solid rgba(245, 207, 115, 0.35);
+      font-size: 20px;
+      white-space: nowrap;
+    }
+    .ram-game-tag {
+      position: absolute;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(60, 12, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      width: 210px;
+      height: 92px;
+    }
+    .ram-game-tag.power   { background: linear-gradient(135deg, #1b8e3e 0%, #0e5f29 100%); }
+    .ram-game-tag.lotto   { background: linear-gradient(135deg, #2268bf 0%, #0f3f7d 100%); }
+    .ram-game-tag.star3   { background: linear-gradient(135deg, #db2f27 0%, #961410 100%); }
+    .ram-game-tag.star4   { background: linear-gradient(135deg, #c93497 0%, #861862 100%); }
+    .ram-game-tag.daily539{ background: linear-gradient(135deg, #ee7a1d 0%, #bc4b07 100%); font-size: 38px; }
+
+    /* === P1: 頂部焦點帶「高額頭獎倒數」 === */
+    .jp-focus-strip {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 130;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(44, 2, 4, 0.88);
+      border: 1.5px solid rgba(245, 207, 115, 0.45);
+      color: #fef3c7;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .jp-focus-strip.is-high {
+      border: 2px solid #ffd86b;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.72), inset 0 0 12px rgba(254, 240, 138, 0.28);
+      animation: goldPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.58), inset 0 0 10px rgba(254, 240, 138, 0.2); }
+      50% { box-shadow: 0 0 28px rgba(253, 224, 71, 0.92), inset 0 0 16px rgba(254, 240, 138, 0.38); }
+    }
+    .jp-focus-badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%);
+      color: #3f1303;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .jp-focus-strip:not(.is-high) .jp-focus-badge {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fde68a;
+    }
+
+    /* === P1: 三彩種自動輪播焦點條（大樂透 / 威力彩 / 今彩539） === */
+    .carousel-widget {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 128;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 16px;
+      border-radius: 16px;
+      background: rgba(34, 3, 6, 0.9);
+      border: 1px solid rgba(245, 207, 115, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      color: #fff6d2;
+      backdrop-filter: blur(8px);
+      max-width: 96vw;
+    }
+    .carousel-widget.hidden { display: none; }
+    .carousel-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .carousel-tab {
+      border: 1px solid rgba(245, 207, 115, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .carousel-tab.active {
+      background: linear-gradient(180deg, #f5cf73 0%, #c88e24 100%);
+      color: #3f0909;
+      border-color: #fde047;
+    }
+    .carousel-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.45s ease;
+      min-width: 310px;
+    }
+    .carousel-body.fading { opacity: 0; }
+    .carousel-meta {
+      font-size: 12px;
+      color: #fde68a;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .carousel-balls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .c-ball {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+    .c-ball.lotto { background: radial-gradient(circle at 35% 28%, #69b0f8, #114084); }
+    .c-ball.power { background: radial-gradient(circle at 35% 28%, #76d86f, #136423); }
+    .c-ball.daily539 { background: radial-gradient(circle at 35% 28%, #ffb868, #c44d07); }
+    .c-ball.special {
+      border: 1.5px solid #fde047;
+      background: radial-gradient(circle at 35% 28%, #f2746a, #8b0d0d);
+    }
+    .c-ball.special.hidden { display: none; }
+
+    /* === P1: 底部雙軌跑馬燈（店家訊息 + 合規標語） === */
+    .dual-marquee {
+      position: fixed;
+      left: 0;
+      right: 170px;
+      bottom: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      background: rgba(34, 2, 4, 0.88);
+      border-top: 1px solid rgba(245, 207, 115, 0.42);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .dm-track {
+      height: 24px;
+      line-height: 24px;
+      white-space: nowrap;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .dm-track.promo { color: #fef08a; }
+    .dm-track.compliance {
+      height: 20px;
+      line-height: 20px;
+      font-size: 12px;
+      color: rgba(255, 236, 186, 0.88);
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .dm-scroll {
+      display: inline-block;
+      padding-left: 100%;
+      animation: dmScroll 26s linear infinite;
+    }
+    .dm-track.compliance .dm-scroll { animation-duration: 32s; }
+    @keyframes dmScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* === P1: 右下角 Stale Data Guard 狀態燈 === */
+    .guard-lamp {
+      position: fixed;
+      right: 12px;
+      bottom: 8px;
+      z-index: 150;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(22, 4, 6, 0.92);
+      border: 1.5px solid rgba(245, 207, 115, 0.45);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      cursor: help;
+    }
+    .guard-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: 0 0 10px;
+    }
+    .guard-lamp.ok .guard-dot { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.9); }
+    .guard-lamp.stale_cache { border-color: #f59e0b; }
+    .guard-lamp.stale_cache .guard-dot { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.95); }
+    .guard-lamp.fallback { border-color: #ef4444; background: rgba(90, 10, 14, 0.95); }
+    .guard-lamp.fallback .guard-dot { background: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 1); }
+
+    /* === 底部工具列（門市模式：預設完全隱藏，滑鼠移至畫面下方浮現） === */
+    .toolbar-zone {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14px;
+      z-index: 100;
+    }
+    .toolbar {
+      background: rgba(52, 4, 6, 0.92);
+      border: 1px solid rgba(245, 207, 115, 0.78);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fef08a;
+      font-size: 13px;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toolbar-zone:hover .toolbar,
+    .toolbar:focus-within {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #f5cf73 0%, #c88e24 100%);
+      color: #4a0205;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fef08a;
+      border: 1px solid rgba(245, 207, 115, 0.45);
+    }
+    .status-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fde047;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .status-pill.stale {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.65);
+    }
+
+    /* === file:// 直接雙擊開啟時的防呆提示 === */
+    .file-warning {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(34, 2, 4, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 24px;
+    }
+    .file-warning.show { display: flex; }
+    .file-warning-card {
+      max-width: 640px;
+      width: 100%;
+      border-radius: 22px;
+      border: 3px solid #f0c464;
+      background: linear-gradient(180deg, #5e090e 0%, #3b0508 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      color: #fff6d2;
+      padding: 32px 36px;
+      line-height: 1.7;
+    }
+    .file-warning-card h2 {
+      font-size: 26px;
+      color: #ffe28a;
+      margin-bottom: 12px;
+    }
+    .file-warning-card p {
+      font-size: 16px;
+      color: #fdecc4;
+      margin-bottom: 14px;
+    }
+    .file-warning-steps {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(240, 196, 100, 0.35);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 16px;
+    }
+    .file-warning-steps div + div { margin-top: 8px; }
+    .file-warning-steps strong { color: #ffe28a; }
+    .file-warning-note {
+      margin-top: 14px;
+      font-size: 14px;
+      color: rgba(255, 234, 178, 0.82);
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <radialGradient id="g-blue" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#69b0f8" />
+        <stop offset="32%" stop-color="#2268bf" />
+        <stop offset="78%" stop-color="#114084" />
+        <stop offset="100%" stop-color="#0b2859" />
+      </radialGradient>
+      <radialGradient id="g-green" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#76d86f" />
+        <stop offset="32%" stop-color="#299438" />
+        <stop offset="78%" stop-color="#136423" />
+        <stop offset="100%" stop-color="#0c4416" />
+      </radialGradient>
+      <radialGradient id="g-red" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#f2746a" />
+        <stop offset="32%" stop-color="#c92323" />
+        <stop offset="78%" stop-color="#8b0d0d" />
+        <stop offset="100%" stop-color="#5d0707" />
+      </radialGradient>
+      <radialGradient id="g-orange" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#ffb868" />
+        <stop offset="32%" stop-color="#ee7a1d" />
+        <stop offset="78%" stop-color="#c44d07" />
+        <stop offset="100%" stop-color="#8c3203" />
+      </radialGradient>
+      <linearGradient id="g-star-red" x1="20%" y1="5%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#ff6e61" />
+        <stop offset="45%" stop-color="#db221d" />
+        <stop offset="100%" stop-color="#8d090b" />
+      </linearGradient>
+      <linearGradient id="g-star-pink" x1="20%" y1="5%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#ff8be1" />
+        <stop offset="45%" stop-color="#d6319e" />
+        <stop offset="100%" stop-color="#8e1268" />
+      </linearGradient>
+      <radialGradient id="g-pink" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#ff9ae6" />
+        <stop offset="32%" stop-color="#d6319e" />
+        <stop offset="78%" stop-color="#9c166f" />
+        <stop offset="100%" stop-color="#6a0a49" />
+      </radialGradient>
+      <radialGradient id="g-gloss" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+        <stop offset="60%" stop-color="#ffffff" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <div class="desktop-track" id="desktop-track">
+  <div class="viewport">
+    <div class="stage-shift" id="stage-shift">
+    <main class="stage" id="stage">
+      <!-- 金羊獻瑞主題專用的固定標籤與彩種徽章 -->
+      <div class="ram-overlay ram-jp-label" style="left:545px; width:775px;">威力彩 頭獎預估</div>
+      <div class="ram-overlay ram-jp-label" style="left:1416px; width:775px;">大樂透 頭獎預估</div>
+      <div class="ram-overlay ram-yi" style="left:735px; width:34px;">億</div>
+      <div class="ram-overlay ram-yi" style="left:1606px; width:34px;">億</div>
+      <div class="ram-overlay ram-game-tag power"    style="left:212px;  top:736px;">威力彩</div>
+      <div class="ram-overlay ram-game-tag lotto"    style="left:1426px; top:736px;">大樂透</div>
+      <div class="ram-overlay ram-game-tag star3"    style="left:212px;  top:996px;">3星彩</div>
+      <div class="ram-overlay ram-game-tag star4"    style="left:1426px; top:996px;">4星彩</div>
+      <div class="ram-overlay ram-game-tag daily539" style="left:212px;  top:1256px;">今彩539</div>
+
+      <!-- 節日主題徽章 -->
+      <div class="theme-badge" id="theme-badge"></div>
+
+      <!-- 上方文字跑馬燈（上下翻頁滾動） -->
+      <div class="marquee-box hidden" id="marquee-box">
+        <div class="marquee-track" id="marquee-track"></div>
+      </div>
+
+      <!-- 20 個頭獎翻牌格 -->
+      <div id="jp-layer"></div>
+
+      <!-- 5 組卡片金色標題列（期別 & 開獎日期 & 狀態燈號） -->
+      <div id="h-power"    class="card-header" style="left:94px; top:570px; width:1173px; height:68px;">
+        <span id="p-power">-</span><span class="card-header-right"><span id="d-power">-</span><span id="s-power" class="draw-status-pill official" title="官方" aria-label="官方"></span></span>
+      </div>
+      <div id="h-lotto"    class="card-header" style="left:1346px; top:570px; width:1174px; height:68px;">
+        <span id="p-lotto">-</span><span class="card-header-right"><span id="d-lotto">-</span><span id="s-lotto" class="draw-status-pill official" title="官方" aria-label="官方"></span></span>
+      </div>
+      <div id="h-star3"    class="card-header" style="left:93px; top:867px; width:1174px; height:69px;">
+        <span id="p-star3">-</span><span class="card-header-right"><span id="d-star3">-</span><span id="s-star3" class="draw-status-pill official" title="官方" aria-label="官方"></span></span>
+      </div>
+      <div id="h-star4"    class="card-header" style="left:1346px; top:867px; width:1174px; height:69px;">
+        <span id="p-star4">-</span><span class="card-header-right"><span id="d-star4">-</span><span id="s-star4" class="draw-status-pill official" title="官方" aria-label="官方"></span></span>
+      </div>
+      <div id="h-daily539" class="card-header" style="left:94px; top:1165px; width:1173px; height:69px;">
+        <span id="p-daily539">-</span><span class="card-header-right"><span id="d-daily539">-</span><span id="s-daily539" class="draw-status-pill official" title="官方" aria-label="官方"></span></span>
+      </div>
+
+      <!-- 5 組卡片號碼區（Logo 右側白色內框） -->
+      <div id="b-power"    class="card-balls tight"  style="left:312px;  top:640px; width:930px; height:165px;"></div>
+      <div id="b-lotto"    class="card-balls tight"  style="left:1568px; top:640px; width:927px; height:165px;"></div>
+      <div id="b-star3"    class="card-balls spread" style="left:303px;  top:938px; width:939px; height:164px;"></div>
+      <div id="b-star4"    class="card-balls spread" style="left:1574px; top:938px; width:921px; height:164px;"></div>
+      <div id="b-daily539" class="card-balls spread" style="left:323px;  top:1236px; width:919px; height:164px;"></div>
+
+      <!-- 右下角門市公告 & 今日開獎彩種卡 -->
+      <div class="notice-card hidden" id="notice-card">
+        <div class="notice-head">
+          <span id="notice-title">今日開獎與門市公告</span>
+          <div class="today-badges" id="today-badges"></div>
+        </div>
+        <div class="notice-body" id="notice-body" style="flex-direction:column;align-items:flex-start;justify-content:center;"><span id="notice-body-text"></span><span class="notice-conflict-note" id="notice-conflict-note">※ 標示 ? 之號碼核對中，22:01 後以官方為準</span></div>
+      </div>
+
+      <!-- 底部免責聲明 -->
+      <div class="disclaimer-bar hidden" id="disclaimer-bar"></div>
+    </main>
+    </div>
+  </div>
+  <section class="second-desktop" id="second-desktop" aria-label="第二桌面輪播">
+    <iframe class="sd-iframe" id="sd-iframe" title="第二桌面自訂網頁" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+    <div class="sd-poster-wrap" id="sd-poster-wrap">
+      <img class="sd-poster-img" id="sd-poster-img" alt="宣傳海報" />
+    </div>
+    <div class="sd-promo" id="sd-promo">
+      <div class="sd-promo-top">
+        <div>
+          <div class="sd-date" id="sd-date">-</div>
+          <div class="sd-promo-title" id="sd-promo-title">今日頭獎與開獎提醒</div>
+        </div>
+        <div class="sd-clock" id="sd-clock">--:--</div>
+      </div>
+      <div class="sd-jp-grid">
+        <div class="sd-jp-card">
+          <div class="sd-jp-label">威力彩 頭獎預估</div>
+          <div class="sd-jp-amount" id="sd-jp-power">-</div>
+        </div>
+        <div class="sd-jp-card">
+          <div class="sd-jp-label">大樂透 頭獎預估</div>
+          <div class="sd-jp-amount" id="sd-jp-lotto">-</div>
+        </div>
+      </div>
+      <div class="sd-promo-footer">
+        <span id="sd-promo-subtitle">歡迎至櫃檯選購，祝您中大獎！</span>
+        <div class="sd-games-badges" id="sd-games-badges"></div>
+      </div>
+    </div>
+  </section>
+  </div>
+  <div class="sd-indicator" id="sd-indicator"></div>
+
+  <div class="file-warning" id="file-warning" role="alert">
+    <div class="file-warning-card">
+      <h2>請改用「一鍵啟動檔」開啟看板</h2>
+      <p>直接點開 index.html 時，瀏覽器會為了安全阻擋開獎資料、跑馬燈與公告載入。</p>
+      <div class="file-warning-steps">
+        <div><strong>Mac 電腦：</strong>請雙擊資料夾內的 <strong>Start_Mac.command</strong></div>
+        <div><strong>Windows 電腦：</strong>請雙擊資料夾內的 <strong>start_win.bat</strong></div>
+      </div>
+      <div class="file-warning-note">小提醒：第一次在新的 Mac 開啟時，若系統跳出安全性提示，對「Start_Mac.command」按「右鍵 → 打開」即可。</div>
+    </div>
+  </div>
+
+  <!-- P1: 頂部焦點帶「高額頭獎倒數」 -->
+  <div class="jp-focus-strip" id="jp-focus-strip" role="status" aria-live="polite">
+    <span class="jp-focus-badge" id="jp-focus-badge">頭獎追蹤</span>
+    <span id="jp-focus-text">正在讀取頭獎金額...</span>
+  </div>
+
+  <!-- P1: 三彩種自動輪播焦點條 -->
+  <div class="carousel-widget" id="carousel-widget" aria-label="熱門彩種輪播">
+    <div class="carousel-tabs" id="carousel-tabs">
+      <button type="button" class="carousel-tab active" data-game="lotto">大樂透</button>
+      <button type="button" class="carousel-tab" data-game="power">威力彩</button>
+      <button type="button" class="carousel-tab" data-game="daily539">今彩539</button>
+    </div>
+    <div class="carousel-body" id="carousel-body">
+      <span class="carousel-meta" id="carousel-meta">載入中...</span>
+      <div class="carousel-balls" id="carousel-balls"></div>
+    </div>
+  </div>
+
+  <!-- P1: 底部雙軌跑馬燈（店家賀喜/促銷 + 法定合規標語） -->
+  <div class="dual-marquee" id="dual-marquee">
+    <div class="dm-track promo"><span class="dm-scroll" id="dm-promo-text">歡迎光臨台灣彩券投注站，祝您中大獎！</span></div>
+    <div class="dm-track compliance"><span class="dm-scroll" id="dm-compliance-text">未滿18歲不得購買或兌領彩券｜敬請量力而為</span></div>
+  </div>
+
+  <!-- P1: 右下角 Stale Data Guard 狀態燈 -->
+  <div class="guard-lamp ok" id="guard-lamp" title="資料來源狀態正常">
+    <span class="guard-dot" id="guard-dot"></span>
+    <span id="guard-text">正常</span>
+  </div>
+
+  <div class="preview-pill" id="preview-pill"></div>
+
+  <div class="toolbar-zone">
+    <div class="toolbar">
+      <span id="status-pill" class="status-pill">載入中...</span>
+      <a class="btn" href="/admin.html">後台管理</a>
+      <button class="btn secondary" onclick="refreshAll()">立即同步</button>
+      <button class="btn secondary" id="btn-toggle-sd" onclick="toggleSecondDesktopPreview()">預覽第二桌面</button>
+      <button class="btn secondary" id="btn-toggle-carousel" onclick="toggleCarouselVisibility()">隱藏輪播</button>
+      <button class="btn secondary" onclick="toggleFullscreen()">全螢幕</button>
+    </div>
+  </div>
+
+  <script>
+    let STAGE_W = 2618;
+    let STAGE_H = 1472;
+    let currentLayoutKey = "classic";
+    let MAX_MARQUEE_CHARS = 26;
+    let GAMES_META = null;
+    let TZ_OFFSET_HOURS = 8;
+
+    const LAYOUTS = {
+      classic: {
+        w: 2618,
+        h: 1472,
+        marquee: { left: 480, top: 108, width: 1658, height: 118 },
+        jpTop: 373,
+        jpHeight: 125,
+        jpFont: 76,
+        jpSlots: {
+          powerBillions: [ [339, 71], [417, 70] ],
+          powerTail:     [ [545, 70], [623, 69], [700, 69], [777, 69], [854, 69], [931, 69], [1008, 69], [1085, 70] ],
+          lottoBillions: [ [1596, 70], [1674, 70] ],
+          lottoTail:     [ [1802, 70], [1880, 69], [1957, 69], [2034, 70], [2112, 69], [2189, 69], [2266, 69], [2343, 70] ]
+        },
+        headerFont: 38,
+        headers: {
+          power:    { left: 94,   top: 570,  width: 1173, height: 68 },
+          lotto:    { left: 1346, top: 570,  width: 1174, height: 68 },
+          star3:    { left: 93,   top: 867,  width: 1174, height: 69 },
+          star4:    { left: 1346, top: 867,  width: 1174, height: 69 },
+          daily539: { left: 94,   top: 1165, width: 1173, height: 69 }
+        },
+        balls: {
+          power:    { left: 312,  top: 640,  width: 930, height: 165 },
+          lotto:    { left: 1568, top: 640,  width: 927, height: 165 },
+          star3:    { left: 303,  top: 938,  width: 939, height: 164 },
+          star4:    { left: 1574, top: 938,  width: 921, height: 164 },
+          daily539: { left: 323,  top: 1236, width: 919, height: 164 }
+        },
+        notice: { left: 1346, top: 1165, width: 1174, height: 235 }
+      },
+      ram: {
+        w: 2720,
+        h: 1530,
+        marquee: { left: 748, top: 142, width: 1224, height: 158 },
+        jpTop: 422,
+        jpHeight: 124,
+        jpFont: 40,
+        jpBillionFont: 56,
+        jpSlots: {
+          powerBillions: [ [549, 86], [650, 85] ],
+          powerTail:     [ [769, 58], [836, 58], [903, 59], [971, 58], [1038, 59], [1106, 58], [1173, 58], [1240, 58] ],
+          lottoBillions: [ [1421, 85], [1521, 85] ],
+          lottoTail:     [ [1640, 58], [1707, 59], [1775, 58], [1842, 58], [1910, 58], [1977, 58], [2044, 58], [2111, 59] ]
+        },
+        headerFont: 23,
+        headers: {
+          power:    { left: 444,  top: 636,  width: 616, height: 68 },
+          lotto:    { left: 1658, top: 636,  width: 616, height: 68 },
+          star3:    { left: 444,  top: 896,  width: 616, height: 68 },
+          star4:    { left: 1658, top: 896,  width: 616, height: 68 },
+          daily539: { left: 444,  top: 1156, width: 616, height: 68 }
+        },
+        balls: {
+          power:    { left: 440,  top: 722,  width: 850, height: 118 },
+          lotto:    { left: 1654, top: 722,  width: 850, height: 118 },
+          star3:    { left: 440,  top: 982,  width: 850, height: 118 },
+          star4:    { left: 1654, top: 982,  width: 850, height: 118 },
+          daily539: { left: 440,  top: 1242, width: 850, height: 118 }
+        },
+        notice: { left: 1386, top: 1156, width: 1164, height: 224 }
+      }
+    };
+
+    function applyLayout(themeId) {
+      const meta = THEMES[themeId];
+      const key = (meta && meta.layout && LAYOUTS[meta.layout]) ? meta.layout : "classic";
+      const L = LAYOUTS[key];
+      currentLayoutKey = key;
+      STAGE_W = L.w;
+      STAGE_H = L.h;
+
+      const stage = document.getElementById("stage");
+      Object.keys(LAYOUTS).forEach(function(lk) { stage.classList.remove("layout-" + lk); });
+      stage.classList.add("layout-" + key);
+      stage.style.width = L.w + "px";
+      stage.style.height = L.h + "px";
+      stage.style.backgroundSize = L.w + "px " + L.h + "px";
+
+      const mq = document.getElementById("marquee-box");
+      if (mq) {
+        mq.style.left = L.marquee.left + "px";
+        mq.style.top = L.marquee.top + "px";
+        mq.style.width = L.marquee.width + "px";
+        mq.style.height = L.marquee.height + "px";
+      }
+
+      Object.keys(L.jpSlots).forEach(function(group) {
+        L.jpSlots[group].forEach(function(rect, idx) {
+          const el = document.getElementById("jp-" + group + "-" + idx);
+          if (el) {
+            el.style.left = rect[0] + "px";
+            el.style.width = rect[1] + "px";
+            el.style.top = L.jpTop + "px";
+            el.style.height = L.jpHeight + "px";
+            const isBillion = group.indexOf("Billions") !== -1;
+            el.style.fontSize = (isBillion && L.jpBillionFont ? L.jpBillionFont : L.jpFont) + "px";
+          }
+        });
+      });
+
+      ["power", "lotto", "star3", "star4", "daily539"].forEach(function(g) {
+        const hEl = document.getElementById("h-" + g);
+        if (hEl && L.headers[g]) {
+          hEl.style.left = L.headers[g].left + "px";
+          hEl.style.top = L.headers[g].top + "px";
+          hEl.style.width = L.headers[g].width + "px";
+          hEl.style.height = L.headers[g].height + "px";
+          hEl.style.fontSize = L.headerFont + "px";
+        }
+        const bEl = document.getElementById("b-" + g);
+        if (bEl && L.balls[g]) {
+          bEl.style.left = L.balls[g].left + "px";
+          bEl.style.top = L.balls[g].top + "px";
+          bEl.style.width = L.balls[g].width + "px";
+          bEl.style.height = L.balls[g].height + "px";
+        }
+      });
+
+      const nc = document.getElementById("notice-card");
+      if (nc && L.notice) {
+        nc.style.left = L.notice.left + "px";
+        nc.style.top = L.notice.top + "px";
+        nc.style.width = L.notice.width + "px";
+        nc.style.height = L.notice.height + "px";
+      }
+
+      fitStage();
+    }
+    const CACHE_KEY = "lottery_board_cache_v3";
+    const STALE_MS = 24 * 60 * 60 * 1000;
+
+    const THEMES = {
+      classic: {
+        id: "classic",
+        label: "平日經典版",
+        badge: "",
+        bgCandidates: ["bg.png?v=2026.12.22-r02"]
+      },
+      ram_cny: {
+        id: "ram_cny",
+        label: "過年期間（金羊獻瑞・賀歲）",
+        badge: "金羊獻瑞 · 賀歲版",
+        layout: "classic",
+        bgCandidates: ["bg_ram_cny_locked.png?v=2026.12.22-r02", "bg.png?v=2026.12.22-r02"]
+      },
+      ram_spring: {
+        id: "ram_spring",
+        label: "新春期間（金羊獻瑞・開春）",
+        badge: "金羊獻瑞 · 新春迎財",
+        layout: "classic",
+        bgCandidates: ["bg_ram_spring_locked.png?v=2026.12.22-r02", "bg_ram_cny_locked.png?v=2026.12.22-r02", "bg.png?v=2026.12.22-r02"]
+      }
+    };
+    const themeBgResolved = {};
+
+    function getTaipeiNow() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utcMs + TZ_OFFSET_HOURS * 3600000);
+    }
+    function getTaipeiTodayStr() {
+      const tw = getTaipeiNow();
+      const y = tw.getFullYear();
+      const m = String(tw.getMonth() + 1).padStart(2, "0");
+      const d = String(tw.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+    function applyExternalDefinitions(rulesData, themesData) {
+      if (rulesData && typeof rulesData === "object") {
+        if (Number(rulesData.max_marquee_chars) > 0) MAX_MARQUEE_CHARS = Number(rulesData.max_marquee_chars);
+        if (typeof rulesData.timezone_offset_hours === "number") TZ_OFFSET_HOURS = rulesData.timezone_offset_hours;
+        if (Array.isArray(rulesData.games)) GAMES_META = rulesData.games;
+      }
+      if (themesData && typeof themesData === "object") {
+        if (themesData.themes && typeof themesData.themes === "object") {
+          Object.keys(themesData.themes).forEach(function(k) {
+            const src = themesData.themes[k];
+            THEMES[k] = {
+              id: src.id || k,
+              label: src.label || k,
+              badge: src.badge || "",
+              layout: src.layout || "classic",
+              bgCandidates: Array.isArray(src.bg_candidates) ? src.bg_candidates : ["bg.png"]
+            };
+          });
+        }
+        if (themesData.layouts && typeof themesData.layouts === "object") {
+          Object.keys(themesData.layouts).forEach(function(lk) {
+            const src = themesData.layouts[lk];
+            LAYOUTS[lk] = {
+              w: src.w,
+              h: src.h,
+              marquee: src.marquee,
+              marqueeMaxFont: src.marquee_max_font,
+              marqueeDefaultFont: src.marquee_default_font,
+              jpTop: src.jp_top,
+              jpHeight: src.jp_height,
+              jpFont: src.jp_font,
+              jpBillionFont: src.jp_billion_font || src.jp_font,
+              jpSlots: src.jp_slots,
+              headerFont: src.header_font,
+              headers: src.headers,
+              balls: src.balls,
+              notice: src.notice
+            };
+          });
+        }
+      }
+    }
+
+    function dateInRange(targetStr, startStr, endStr) {
+      if (!startStr || !endStr || !targetStr) return false;
+      // 支援 YYYY-MM-DD 與跨年範圍
+      if (startStr <= endStr) {
+        return targetStr >= startStr && targetStr <= endStr;
+      }
+      return targetStr >= startStr || targetStr <= endStr;
+    }
+
+    function resolveActiveTheme(cfg) {
+      const qs = new URLSearchParams(window.location.search);
+      const previewTheme = qs.get("preview_theme");
+      const previewDate = qs.get("preview_date");
+      const t = (cfg && cfg.themes) || {};
+      const defaultId = THEMES[t.default_theme] ? t.default_theme : "classic";
+      let unknownTheme = (!THEMES[t.default_theme] && t.default_theme) ? String(t.default_theme) : "";
+
+      const pvPill = document.getElementById("preview-pill");
+      if (previewTheme) {
+        if (THEMES[previewTheme]) {
+          if (pvPill) { pvPill.textContent = "預覽模式（主題）：" + THEMES[previewTheme].label; pvPill.classList.add("show"); }
+          return { themeId: previewTheme, reason: "主題預覽", schedule: null, unknownTheme: "" };
+        }
+        unknownTheme = previewTheme;
+      }
+
+      const todayStr = (previewDate && /^\d{4}-\d{2}-\d{2}$/.test(previewDate)) ? previewDate : getTaipeiTodayStr();
+      if (previewDate && /^\d{4}-\d{2}-\d{2}$/.test(previewDate) && pvPill) {
+        pvPill.textContent = "預覽模式（模擬日期）：" + todayStr;
+        pvPill.classList.add("show");
+      } else if (pvPill) {
+        pvPill.classList.remove("show");
+      }
+
+      if (!previewDate && t.mode === "manual" && t.manual_theme) {
+        if (THEMES[t.manual_theme]) {
+          return { themeId: t.manual_theme, reason: "手動鎖定", schedule: null, unknownTheme: "" };
+        }
+        unknownTheme = String(t.manual_theme);
+      }
+
+      const schedules = Array.isArray(t.schedules) ? t.schedules : [];
+      for (let i = 0; i < schedules.length; i++) {
+        const s = schedules[i];
+        if (!s || s.enabled === false) continue;
+        if (dateInRange(todayStr, s.start, s.end)) {
+          if (THEMES[s.theme]) {
+            return { themeId: s.theme, reason: "排程命中：" + (s.name || s.id || "節日排程"), schedule: s, unknownTheme: "" };
+          }
+          unknownTheme = String(s.theme || "");
+          return { themeId: defaultId, reason: "排程主題未知：" + unknownTheme, schedule: s, unknownTheme: unknownTheme };
+        }
+      }
+      return { themeId: defaultId, reason: "預設平日版", schedule: null, unknownTheme: unknownTheme };
+    }
+
+    function applyThemeBackground(themeId) {
+      const stage = document.getElementById("stage");
+      const badge = document.getElementById("theme-badge");
+      const meta = THEMES[themeId] || THEMES.classic;
+      Object.keys(THEMES).forEach(function(k) { stage.classList.remove("theme-" + k); });
+      stage.classList.add("theme-" + meta.id);
+      applyLayout(meta.id);
+
+      if (badge) {
+        if (meta.badge) {
+          badge.textContent = meta.badge;
+          badge.classList.add("show");
+        } else {
+          badge.classList.remove("show");
+        }
+      }
+
+      if (themeBgResolved[meta.id]) {
+        stage.style.backgroundImage = 'url("' + themeBgResolved[meta.id] + '")';
+        return;
+      }
+
+      const candidates = meta.bgCandidates || ["bg.png?v=2026.12.22-r02"];
+      const tryNext = function(i) {
+        if (i >= candidates.length) {
+          themeBgResolved[meta.id] = "bg.png?v=2026.12.22-r02";
+          stage.style.backgroundImage = 'url("bg.png?v=2026.12.22-r02")';
+          return;
+        }
+        const img = new Image();
+        img.onload = function() {
+          themeBgResolved[meta.id] = candidates[i];
+          stage.style.backgroundImage = 'url("' + candidates[i] + '")';
+        };
+        img.onerror = function() { tryNext(i + 1); };
+        img.src = candidates[i];
+      };
+      tryNext(0);
+    }
+
+    let marqueeTimer = null;
+    let marqueeSignature = "";
+    let marqueeIdx = 0;
+
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const scale = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+      stage.style.transform = "scale(" + scale + ")";
+    }
+
+    function buildJackpotSlots() {
+      const layer = document.getElementById("jp-layer");
+      layer.innerHTML = "";
+      const slots = LAYOUTS.classic.jpSlots;
+      Object.keys(slots).forEach(function(group) {
+        slots[group].forEach(function(rect, idx) {
+          const div = document.createElement("div");
+          div.className = "jp-digit";
+          div.id = "jp-" + group + "-" + idx;
+          div.style.left = rect[0] + "px";
+          div.style.width = rect[1] + "px";
+          div.textContent = "-";
+          layer.appendChild(div);
+        });
+      });
+    }
+
+    function formatDateWithWeekday(dateStr) {
+      if (!dateStr) return "-";
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
+      if (!m) return dateStr;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const wk = ["日", "一", "二", "三", "四", "五", "六"][dt.getDay()];
+      return dateStr + " (" + wk + ")";
+    }
+
+    function ballSVG(gradId) {
+      return (
+        '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+          '<circle cx="60" cy="60" r="56" fill="url(#' + gradId + ')" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />' +
+          '<ellipse cx="44" cy="30" rx="22" ry="13" fill="url(#g-gloss)" transform="rotate(-18 44 30)" />' +
+          '<path d="M22 76 A44 44 0 0 0 98 76" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4" stroke-linecap="round" />' +
+        '</svg>'
+      );
+    }
+
+    function starSVG(gradId, strokeColor) {
+      const starPath =
+        "M74,10 C78,10 81,13 83,18 L94,45 L123,47 C131,48 134,57 128,63 L106,82 " +
+        "L113,111 C115,119 107,125 100,121 L74,105 L48,121 C41,125 33,119 35,111 " +
+        "L42,82 L20,63 C14,57 17,48 25,47 L54,45 L65,18 C67,13 70,10 74,10 Z";
+      return (
+        '<svg viewBox="0 0 148 136" aria-hidden="true">' +
+          '<path d="' + starPath + '" fill="url(#' + gradId + ')" stroke="' + strokeColor + '" stroke-width="4" stroke-linejoin="round" />' +
+          '<path d="' + starPath + '" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2" transform="translate(74,66) scale(0.88) translate(-74,-66)" />' +
+          '<ellipse cx="64" cy="40" rx="18" ry="10" fill="url(#g-gloss)" transform="rotate(-14 64 40)" />' +
+        '</svg>'
+      );
+    }
+
+    function renderJackpots(jackpots) {
+      const jp = jackpots || {};
+      const p = jp.power || {};
+      const l = jp.lotto || {};
+      const sets = {
+        powerBillions: String(p.billions || "00").padStart(2, "0").slice(-2),
+        powerTail:     String(p.tail || "00000000").padStart(8, "0").slice(-8),
+        lottoBillions: String(l.billions || "00").padStart(2, "0").slice(-2),
+        lottoTail:     String(l.tail || "00000000").padStart(8, "0").slice(-8)
+      };
+      Object.keys(sets).forEach(function(group) {
+        const str = sets[group];
+        for (let i = 0; i < str.length; i++) {
+          const el = document.getElementById("jp-" + group + "-" + i);
+          if (el) el.textContent = str[i];
+        }
+      });
+    }
+
+    function renderTokenGroup(containerId, nums, kind, grad, extra) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const unknownBallSvg = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#fde68a" stroke="#b45309" stroke-width="5" stroke-dasharray="14 9" /></svg>';
+      let html = (nums || []).map(function(n) {
+        const isUnknown = String(n).trim() === "?";
+        if (kind === "ball") {
+          return '<div class="token-ball' + (isUnknown ? ' unknown' : '') + '">' + (isUnknown ? unknownBallSvg : ballSVG(grad)) + '<span>' + n + '</span></div>';
+        }
+        return '<div class="token-star' + (isUnknown ? ' unknown' : '') + '">' + starSVG(grad, isUnknown ? '#b45309' : extra) + '<span>' + n + '</span></div>';
+      }).join("");
+      if (kind === "ball" && extra && extra.num) {
+        const spUnknown = String(extra.num).trim() === "?";
+        html += '<div class="token-ball' + (spUnknown ? ' unknown' : '') + '">' + (spUnknown ? unknownBallSvg : ballSVG(extra.grad)) + '<span>' + extra.num + '</span></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function mergeData(lottery, config) {
+      const merged = JSON.parse(JSON.stringify(lottery || { jackpots: {}, draws: {} }));
+      const ov = (config && config.overrides) || {};
+      const jpOv = ov.jackpots || {};
+      const drOv = ov.draws || {};
+      merged.jackpots = merged.jackpots || {};
+      merged.draws = merged.draws || {};
+
+      ["power", "lotto"].forEach(function(k) {
+        if (jpOv[k] && jpOv[k].manual) {
+          merged.jackpots[k] = {
+            billions: String(jpOv[k].billions || "00").padStart(2, "0").slice(-2),
+            tail: String(jpOv[k].tail || "00000000").padStart(8, "0").slice(-8)
+          };
+        }
+      });
+
+      ["power", "lotto", "star3", "star4", "daily539"].forEach(function(k) {
+        const o = drOv[k];
+        if (o && o.manual) {
+          const base = merged.draws[k] || {};
+          merged.draws[k] = {
+            period: o.period || base.period || "",
+            date: o.date || base.date || "",
+            numbers: (Array.isArray(o.numbers) && o.numbers.length) ? o.numbers : (base.numbers || []),
+            special: (o.special !== undefined && o.special !== "") ? o.special : (base.special || "")
+          };
+        }
+      });
+      return merged;
+    }
+
+    function renderMarquee(cfg) {
+      const box = document.getElementById("marquee-box");
+      const track = document.getElementById("marquee-track");
+      const m = (cfg && cfg.marquee) || {};
+      const urgent = m.urgent_enabled && String(m.urgent_text || "").trim();
+
+      if (!m.enabled && !urgent) {
+        box.classList.add("hidden");
+        if (marqueeTimer) { clearInterval(marqueeTimer); marqueeTimer = null; }
+        marqueeSignature = "";
+        return;
+      }
+
+      const clampMq = function(s) { return String(s || "").trim().slice(0, MAX_MARQUEE_CHARS); };
+      const activeTexts = urgent
+        ? [clampMq(m.urgent_text)]
+        : (m.items || []).filter(function(it) { return it && it.enabled !== false && clampMq(it.text); }).map(function(it) { return clampMq(it.text); });
+
+      if (!activeTexts.length) {
+        box.classList.add("hidden");
+        if (marqueeTimer) { clearInterval(marqueeTimer); marqueeTimer = null; }
+        marqueeSignature = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+      box.classList.toggle("urgent", Boolean(urgent));
+
+      const L = LAYOUTS[currentLayoutKey] || LAYOUTS.classic;
+      const maxMqFont = L.marqueeMaxFont || (currentLayoutKey === "ram" ? 42 : 72);
+      const defMqFont = L.marqueeDefaultFont || (currentLayoutKey === "ram" ? 40 : 56);
+      const fontSize = Math.max(28, Math.min(maxMqFont, Number(m.font_size) || defMqFont));
+      const intervalSec = Math.max(2, Math.min(60, Number(m.interval_sec) || 5));
+      const sig = JSON.stringify({ urgent: Boolean(urgent), fontSize, intervalSec, activeTexts });
+
+      if (sig === marqueeSignature) return;
+      marqueeSignature = sig;
+
+      if (marqueeTimer) { clearInterval(marqueeTimer); marqueeTimer = null; }
+      track.innerHTML = "";
+      activeTexts.forEach(function(txt, i) {
+        const div = document.createElement("div");
+        div.className = "marquee-slide" + (i === 0 ? " active" : "");
+        div.style.fontSize = fontSize + "px";
+        div.textContent = txt;
+        track.appendChild(div);
+      });
+      marqueeIdx = 0;
+
+      if (activeTexts.length > 1) {
+        marqueeTimer = setInterval(function() {
+          const slides = track.querySelectorAll(".marquee-slide");
+          if (slides.length < 2) return;
+          const cur = slides[marqueeIdx];
+          cur.classList.remove("active");
+          cur.classList.add("exit");
+          const prev = cur;
+          marqueeIdx = (marqueeIdx + 1) % slides.length;
+          const next = slides[marqueeIdx];
+          next.classList.remove("exit");
+          next.style.transition = "none";
+          next.style.transform = "translateY(100%)";
+          next.style.opacity = "0";
+          void next.offsetHeight;
+          next.style.transition = "";
+          next.style.transform = "";
+          next.style.opacity = "";
+          next.classList.add("active");
+          setTimeout(function() { prev.classList.remove("exit"); }, 700);
+        }, intervalSec * 1000);
+      }
+    }
+
+    function renderTodayBadges() {
+      const wrap = document.getElementById("today-badges");
+      if (!wrap) return;
+      const day = getTaipeiNow().getDay(); // 鎖定台灣時間 UTC+8 (0=日, 1=一 ... 6=六)
+      const games = [];
+      if (Array.isArray(GAMES_META) && GAMES_META.length) {
+        const hitStar = { s3: false, s4: false };
+        GAMES_META.forEach(function(g) {
+          if (Array.isArray(g.draw_weekdays) && g.draw_weekdays.indexOf(day) !== -1) {
+            if (g.key === "star3") hitStar.s3 = true;
+            else if (g.key === "star4") hitStar.s4 = true;
+            else games.push(g.name);
+          }
+        });
+        if (hitStar.s3 && hitStar.s4) games.push("3/4星彩");
+        else { if (hitStar.s3) games.push("3星彩"); if (hitStar.s4) games.push("4星彩"); }
+      } else {
+        if (day === 1 || day === 4) games.push("威力彩");
+        if (day === 2 || day === 5) games.push("大樂透");
+        if (day >= 1 && day <= 6) {
+          games.push("今彩539");
+          games.push("3/4星彩");
+        }
+      }
+      if (!games.length) {
+        wrap.innerHTML = '<span class="today-pill rest">週日休市</span>';
+        return;
+      }
+      wrap.innerHTML = games.map(function(g) {
+        return '<span class="today-pill">今日：' + g + '</span>';
+      }).join("");
+    }
+
+    function renderExtras(cfg) {
+      const nc = (cfg && cfg.notice_card) || {};
+      const card = document.getElementById("notice-card");
+      if (nc.enabled) {
+        card.classList.remove("hidden");
+        document.getElementById("notice-title").textContent = nc.title || "門市公告";
+        const nbText = document.getElementById("notice-body-text"); if (nbText) nbText.textContent = nc.body || "";
+        const badges = document.getElementById("today-badges");
+        if (nc.show_today_draws) {
+          badges.style.display = "flex";
+          renderTodayBadges();
+        } else {
+          badges.style.display = "none";
+        }
+      } else {
+        card.classList.add("hidden");
+      }
+
+      const disc = (cfg && cfg.disclaimer) || {};
+      const bar = document.getElementById("disclaimer-bar");
+      if (disc.enabled && String(disc.text || "").trim()) {
+        bar.classList.remove("hidden");
+        bar.textContent = String(disc.text).trim();
+      } else {
+        bar.classList.add("hidden");
+      }
+    }
+
+    function renderBoard(lottery, config, label) {
+      const merged = mergeData(lottery, config);
+      renderJackpots(merged.jackpots);
+      const d = merged.draws || {};
+      let anyUnknown = false;
+      ["power", "lotto", "star3", "star4", "daily539"].forEach(function(key) {
+        const item = d[key] || {};
+        const pEl = document.getElementById("p-" + key);
+        const dEl = document.getElementById("d-" + key);
+        const sEl = document.getElementById("s-" + key);
+        const st = item.status || "official";
+        const isProv = (st === "conflict" || st === "provisional_single" || st === "provisional" || st === "provisional_tiebreak");
+        if (pEl) pEl.textContent = item.period ? ("第 " + item.period + " 期") : (isProv ? "本期暫定" : "-");
+        if (dEl) dEl.textContent = item.date ? ("開獎日期：" + formatDateWithWeekday(item.date)) : "-";
+        if (sEl) {
+          let label = "官方";
+          let cls = "draw-status-pill official";
+          if (st === "conflict") {
+            cls = "draw-status-pill conflict";
+            label = "核對中（雙源號碼不一致）";
+          } else if (st === "provisional_single") {
+            cls = "draw-status-pill provisional_single";
+            label = "待核對（單源暫定）";
+          } else if (st === "provisional" || st === "provisional_tiebreak") {
+            cls = "draw-status-pill provisional";
+            label = "暫定（雙源一致，待官方公告）";
+          }
+          sEl.className = cls;
+          sEl.textContent = "";
+          sEl.setAttribute("title", label);
+          sEl.setAttribute("aria-label", label);
+        }
+        const numsArr = Array.isArray(item.numbers) ? item.numbers : [];
+        if (numsArr.some(function(x) { return String(x).trim() === "?"; }) || String(item.special || "").trim() === "?") {
+          anyUnknown = true;
+        }
+      });
+      const ncNote = document.getElementById("notice-conflict-note");
+      if (ncNote) ncNote.classList.toggle("show", anyUnknown);
+
+      renderTokenGroup("b-power",    (d.power && d.power.numbers) || [],    "ball", "g-blue",      { num: d.power && d.power.special, grad: "g-green" });
+      renderTokenGroup("b-lotto",    (d.lotto && d.lotto.numbers) || [],    "ball", "g-blue",      { num: d.lotto && d.lotto.special, grad: "g-red" });
+      renderTokenGroup("b-star3",    (d.star3 && d.star3.numbers) || [],    "ball", "g-red", null);
+      renderTokenGroup("b-star4",    (d.star4 && d.star4.numbers) || [],    "ball", "g-pink", null);
+      renderTokenGroup("b-daily539", (d.daily539 && d.daily539.numbers) || [], "ball", "g-orange", null);
+
+      const activeTheme = resolveActiveTheme(config);
+      applyThemeBackground(activeTheme.themeId);
+
+      // 若命中的節日排程有綁定文案，暫時覆寫該節日的跑馬燈與公告（不改動原本平日設定）
+      const effCfg = JSON.parse(JSON.stringify(config || {}));
+      if (activeTheme.schedule) {
+        const s = activeTheme.schedule;
+        if (s.marquee_text && String(s.marquee_text).trim()) {
+          effCfg.marquee = effCfg.marquee || {};
+          effCfg.marquee.enabled = true;
+          effCfg.marquee.urgent_enabled = false;
+          const items = Array.isArray(effCfg.marquee.items) ? effCfg.marquee.items.slice() : [];
+          effCfg.marquee.items = [{ text: String(s.marquee_text).trim().slice(0, 26), enabled: true }].concat(items);
+        }
+        if (s.notice_title && String(s.notice_title).trim()) {
+          effCfg.notice_card = effCfg.notice_card || {};
+          effCfg.notice_card.title = String(s.notice_title).trim();
+        }
+        if (s.notice_body && String(s.notice_body).trim()) {
+          effCfg.notice_card = effCfg.notice_card || {};
+          effCfg.notice_card.body = String(s.notice_body).trim();
+        }
+      }
+
+      renderMarquee(effCfg);
+      renderExtras(effCfg);
+      updateScreenProtectConfig(lottery, config);
+      updateP1Widgets(lottery, config, merged);
+
+      const pill = document.getElementById("status-pill");
+      if (pill) {
+        const updated = (lottery && lottery.updated_at) || "";
+        const stamp = updated.indexOf("T") > 0 ? " · " + updated.slice(0, 16).replace("T", " ") : "";
+        let stale = false;
+        if (updated.indexOf("T") > 0) {
+          const ageMs = Date.now() - Date.parse(updated);
+          if (!isNaN(ageMs) && ageMs > STALE_MS) stale = true;
+        }
+        const ov = (config && config.overrides) || {};
+        const hasManual = Object.values(ov.jackpots || {}).some(function(x) { return x && x.manual; }) ||
+                          Object.values(ov.draws || {}).some(function(x) { return x && x.manual; });
+        pill.classList.toggle("stale", stale || Boolean(activeTheme.unknownTheme));
+        let text = stale ? "資料逾 24 小時未更新（請確認 VPN/網路）" : label;
+        if (hasManual) text += "（含手動覆蓋）";
+        if (activeTheme.unknownTheme) text += "（未知主題已保留原值：" + activeTheme.unknownTheme + "）";
+        pill.textContent = text + stamp;
+      }
+    }
+
+    async function refreshAll() {
+      try {
+        const ts = Date.now();
+        const [rLot, rCfg, rRules, rThemes] = await Promise.all([
+          fetch("./lottery.json?t=" + ts, { cache: "no-store" }),
+          fetch("./config.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; }),
+          fetch("./rules.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; }),
+          fetch("./themes.json?t=" + ts, { cache: "no-store" }).catch(function() { return null; })
+        ]);
+        if (!rLot.ok) throw new Error("lottery HTTP " + rLot.status);
+        const lottery = await rLot.json();
+        const config = (rCfg && rCfg.ok) ? await rCfg.json() : {};
+        const rulesData = (rRules && rRules.ok) ? await rRules.json() : null;
+        const themesData = (rThemes && rThemes.ok) ? await rThemes.json() : null;
+        applyExternalDefinitions(rulesData, themesData);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ lottery, config })); } catch (e) {}
+        renderBoard(lottery, config, "官方同步正常");
+      } catch (err) {
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
+        if (cached && cached.lottery) {
+          renderBoard(cached.lottery, cached.config || {}, "離線快取備援");
+        } else {
+          const pill = document.getElementById("status-pill");
+          if (pill) {
+            pill.classList.add("stale");
+            pill.textContent = "無法讀取開獎資料";
+          }
+        }
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      } else {
+        document.exitFullscreen().catch(function(){});
+      }
+    }
+
+    window.addEventListener("resize", fitStage);
+    window.addEventListener("keydown", function(e) {
+      if (e.code === "KeyG") {
+        document.getElementById("stage").classList.toggle("calib");
+      }
+    });
+    window.addEventListener("DOMContentLoaded", function() {
+      buildJackpotSlots();
+      fitStage();
+      if (window.location.protocol === "file:") {
+        const fw = document.getElementById("file-warning");
+        if (fw) fw.classList.add("show");
+        return;
+      }
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (cached && cached.lottery) renderBoard(cached.lottery, cached.config || {}, "快取顯示中");
+      } catch (e) {}
+      refreshAll();
+      // 每 10 秒自動讀取 config.json 與 lottery.json，後台儲存即刻反映
+      setInterval(refreshAll, 10 * 1000);
+      initScreenProtection();
+    });
+
+    // === 螢幕防殘影（像素微移／離峰微調暗／第二桌面向右滑入輪播） ===
+    const SHIFT_PATTERN = [
+      [0, 0], [1, 0], [1, 1], [0, 1], [-1, 1],
+      [-1, 0], [-1, -1], [0, -1], [1, -1]
+    ];
+    let spConfig = {
+      pixel_shift: { enabled: true, interval_sec: 300, offset_px: 3 },
+      dimming: { enabled: true, off_peak_brightness: 0.9, peak_start: "19:30", peak_end: "22:30" },
+      second_desktop: {
+        enabled: true,
+        mode: "auto",
+        board_duration_sec: 600,
+        stay_duration_sec: 30,
+        poster_interval_sec: 10,
+        pause_start: "20:30",
+        pause_end: "22:10",
+        iframe_url: "",
+        promo_title: "今日頭獎與開獎提醒",
+        promo_subtitle: "歡迎至櫃檯選購，祝您中大獎！"
+      }
+    };
+    let spLatestLottery = {};
+    let spShiftIdx = 0;
+    let spLastShiftAt = 0;
+    let spLastDimCheckAt = 0;
+    let spInSecond = false;
+    let spManualSecond = false;
+    let spStateChangedAt = Date.now();
+    let spPosters = [];
+    let spPosterIdx = 0;
+    let spLastPosterAt = 0;
+    let spLastPostersFetchAt = 0;
+    let spCurrentIframeUrl = "";
+
+    function parseHmToMin(hm, fallback) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
+      if (!m) return fallback;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+    function isInTimeWindow(nowMin, startHm, endHm) {
+      const s = parseHmToMin(startHm, -1);
+      const e = parseHmToMin(endHm, -1);
+      if (s < 0 || e < 0) return false;
+      if (s <= e) return nowMin >= s && nowMin <= e;
+      return nowMin >= s || nowMin <= e;
+    }
+    function updateScreenProtectConfig(lottery, config) {
+      if (lottery && typeof lottery === "object") spLatestLottery = lottery;
+      const raw = (config && config.screen_protect) || {};
+      if (raw.pixel_shift) spConfig.pixel_shift = Object.assign({}, spConfig.pixel_shift, raw.pixel_shift);
+      if (raw.dimming) spConfig.dimming = Object.assign({}, spConfig.dimming, raw.dimming);
+      if (raw.second_desktop) spConfig.second_desktop = Object.assign({}, spConfig.second_desktop, raw.second_desktop);
+      renderSecondDesktopContent();
+      applyOffPeakDimming();
+    }
+    function applyPixelShift(nowMs) {
+      const el = document.getElementById("stage-shift");
+      if (!el) return;
+      const ps = spConfig.pixel_shift || {};
+      if (!ps.enabled) {
+        el.style.transform = "translate(0px, 0px)";
+        return;
+      }
+      const intervalMs = Math.max(30, Number(ps.interval_sec) || 300) * 1000;
+      if (spLastShiftAt && (nowMs - spLastShiftAt) < intervalMs) return;
+      spLastShiftAt = nowMs;
+      const offset = Math.max(1, Math.min(8, Number(ps.offset_px) || 3));
+      const pt = SHIFT_PATTERN[spShiftIdx % SHIFT_PATTERN.length];
+      spShiftIdx += 1;
+      el.style.transform = "translate(" + (pt[0] * offset) + "px, " + (pt[1] * offset) + "px)";
+    }
+    function applyOffPeakDimming() {
+      const track = document.getElementById("desktop-track");
+      if (!track) return;
+      const dm = spConfig.dimming || {};
+      if (!dm.enabled) {
+        track.style.filter = "brightness(1)";
+        return;
+      }
+      const tw = getTaipeiNow();
+      const nowMin = tw.getHours() * 60 + tw.getMinutes();
+      const inPeak = isInTimeWindow(nowMin, dm.peak_start || "19:30", dm.peak_end || "22:30");
+      const b = inPeak ? 1 : Math.max(0.75, Math.min(1, Number(dm.off_peak_brightness) || 0.9));
+      track.style.filter = "brightness(" + b.toFixed(2) + ")";
+    }
+    async function fetchPostersIfNeeded(nowMs) {
+      if (spLastPostersFetchAt && (nowMs - spLastPostersFetchAt) < 60000) return;
+      spLastPostersFetchAt = nowMs;
+      try {
+        const r = await fetch("/api/posters?t=" + nowMs, { cache: "no-store" });
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && Array.isArray(data.posters)) spPosters = data.posters;
+      } catch (e) {}
+    }
+    function formatJackpotText(jp) {
+      if (!jp) return "-";
+      const b = Number(String(jp.billions || "0").replace(/\D/g, "")) || 0;
+      const tStr = String(jp.tail || "0").replace(/\D/g, "").padStart(8, "0");
+      const wan = Math.floor(Number(tStr) / 10000);
+      if (b > 0 && wan > 0) return b + " 億 " + wan.toLocaleString("zh-Hant") + " 萬";
+      if (b > 0) return b + " 億元";
+      if (wan > 0) return wan.toLocaleString("zh-Hant") + " 萬元";
+      return "-";
+    }
+    function renderPromoCard() {
+      const tw = getTaipeiNow();
+      const dEl = document.getElementById("sd-date");
+      const cEl = document.getElementById("sd-clock");
+      const tEl = document.getElementById("sd-promo-title");
+      const sEl = document.getElementById("sd-promo-subtitle");
+      const pEl = document.getElementById("sd-jp-power");
+      const lEl = document.getElementById("sd-jp-lotto");
+      const bEl = document.getElementById("sd-games-badges");
+      const sd = spConfig.second_desktop || {};
+      const wk = ["日", "一", "二", "三", "四", "五", "六"][tw.getDay()];
+      if (dEl) dEl.textContent = tw.getFullYear() + "-" + String(tw.getMonth() + 1).padStart(2, "0") + "-" + String(tw.getDate()).padStart(2, "0") + "（週" + wk + "）";
+      if (cEl) cEl.textContent = String(tw.getHours()).padStart(2, "0") + ":" + String(tw.getMinutes()).padStart(2, "0");
+      if (tEl) tEl.textContent = sd.promo_title || "今日頭獎與開獎提醒";
+      if (sEl) sEl.textContent = sd.promo_subtitle || "歡迎至櫃檯選購，祝您中大獎！";
+      const jp = (spLatestLottery && spLatestLottery.jackpots) || {};
+      if (pEl) pEl.textContent = formatJackpotText(jp.power);
+      if (lEl) lEl.textContent = formatJackpotText(jp.lotto);
+      if (bEl) {
+        const day = tw.getDay();
+        const games = [];
+        if (day === 1 || day === 4) games.push("威力彩");
+        if (day === 2 || day === 5) games.push("大樂透");
+        if (day >= 1 && day <= 6) { games.push("今彩539"); games.push("3/4星彩"); }
+        bEl.innerHTML = games.length
+          ? games.map(function(g) { return '<span class="sd-game-pill">今日開獎：' + g + '</span>'; }).join("")
+          : '<span class="sd-game-pill">週日休市</span>';
+      }
+    }
+    function resolveSecondDesktopMode() {
+      const sd = spConfig.second_desktop || {};
+      const mode = String(sd.mode || "auto");
+      const rawUrl = String(sd.iframe_url || "").trim();
+      const validUrl = /^https?:\/\//i.test(rawUrl);
+      if (mode === "iframe" && validUrl) return "iframe";
+      if (mode === "posters" && spPosters.length) return "posters";
+      if (mode === "promo_card") return "promo_card";
+      if (validUrl) return "iframe";
+      if (spPosters.length) return "posters";
+      return "promo_card";
+    }
+    function renderSecondDesktopContent() {
+      const iframeEl = document.getElementById("sd-iframe");
+      const posterWrap = document.getElementById("sd-poster-wrap");
+      const posterImg = document.getElementById("sd-poster-img");
+      const promoEl = document.getElementById("sd-promo");
+      if (!iframeEl || !posterWrap || !promoEl) return;
+      const sd = spConfig.second_desktop || {};
+      const activeMode = resolveSecondDesktopMode();
+      iframeEl.style.display = activeMode === "iframe" ? "block" : "none";
+      posterWrap.style.display = activeMode === "posters" ? "flex" : "none";
+      promoEl.style.display = activeMode === "promo_card" ? "flex" : "none";
+      if (activeMode === "iframe") {
+        const url = String(sd.iframe_url || "").trim();
+        if (spCurrentIframeUrl !== url) {
+          spCurrentIframeUrl = url;
+          iframeEl.src = url;
+        }
+      } else if (activeMode === "posters" && posterImg && spPosters.length) {
+        const pInt = Math.max(4, Number(sd.poster_interval_sec) || 10) * 1000;
+        const nowMs = Date.now();
+        if (!spLastPosterAt || (nowMs - spLastPosterAt) >= pInt) {
+          spLastPosterAt = nowMs;
+          posterImg.src = spPosters[spPosterIdx % spPosters.length] + "?t=" + nowMs;
+          spPosterIdx += 1;
+        }
+      } else {
+        renderPromoCard();
+      }
+    }
+    function setSecondDesktopVisible(show, isManual) {
+      const track = document.getElementById("desktop-track");
+      const btn = document.getElementById("btn-toggle-sd");
+      const ind = document.getElementById("sd-indicator");
+      spInSecond = Boolean(show);
+      spManualSecond = Boolean(show && isManual);
+      spStateChangedAt = Date.now();
+      if (track) track.classList.toggle("show-secondary", spInSecond);
+      if (btn) btn.textContent = spInSecond ? "返回主看板" : "預覽第二桌面";
+      if (ind) {
+        if (spInSecond) {
+          ind.textContent = spManualSecond ? "第二桌面預覽中（點工具列返回）" : "第二桌面宣傳輪播中";
+          ind.classList.add("show");
+        } else {
+          ind.classList.remove("show");
+        }
+      }
+      if (spInSecond) renderSecondDesktopContent();
+    }
+    function toggleSecondDesktopPreview() {
+      setSecondDesktopVisible(!spInSecond, !spInSecond);
+    }
+    function screenProtectTick() {
+      const nowMs = Date.now();
+      applyPixelShift(nowMs);
+      if (!spLastDimCheckAt || (nowMs - spLastDimCheckAt) >= 30000) {
+        spLastDimCheckAt = nowMs;
+        applyOffPeakDimming();
+      }
+      fetchPostersIfNeeded(nowMs);
+      if (spInSecond) renderSecondDesktopContent();
+      const sd = spConfig.second_desktop || {};
+      if (!sd.enabled || spManualSecond) return;
+      const tw = getTaipeiNow();
+      const nowMin = tw.getHours() * 60 + tw.getMinutes();
+      const inPause = isInTimeWindow(nowMin, sd.pause_start || "20:30", sd.pause_end || "22:10");
+      if (inPause) {
+        if (spInSecond) setSecondDesktopVisible(false, false);
+        return;
+      }
+      const boardMs = Math.max(60, Number(sd.board_duration_sec) || 600) * 1000;
+      const stayMs = Math.max(10, Number(sd.stay_duration_sec) || 30) * 1000;
+      const elapsed = nowMs - spStateChangedAt;
+      if (!spInSecond && elapsed >= boardMs) {
+        setSecondDesktopVisible(true, false);
+      } else if (spInSecond && elapsed >= stayMs) {
+        setSecondDesktopVisible(false, false);
+      }
+    }
+    function initScreenProtection() {
+      fetchPostersIfNeeded(Date.now());
+      screenProtectTick();
+      setInterval(screenProtectTick, 5000);
+    }
+
+    // === P1: 頂部焦點帶、三彩種自動輪播、底部雙軌跑馬燈、Stale Data Guard 狀態燈 ===
+    let p1CarouselGames = ["lotto", "power", "daily539"];
+    let p1CarouselIdx = 0;
+    let p1CarouselTimer = null;
+    let p1CarouselIntervalSec = 8;
+    let p1CarouselHiddenByUser = false;
+    let p1LatestMerged = null;
+
+    function jackpotToNumber(jp) {
+      if (!jp) return 0;
+      const b = Number(String(jp.billions || "0").replace(/\D/g, "")) || 0;
+      const t = Number(String(jp.tail || "0").replace(/\D/g, "")) || 0;
+      return b * 100000000 + t;
+    }
+
+    function updateJackpotFocusStrip(merged, config) {
+      const strip = document.getElementById("jp-focus-strip");
+      const badge = document.getElementById("jp-focus-badge");
+      const textEl = document.getElementById("jp-focus-text");
+      if (!strip || !badge || !textEl) return;
+
+      const threshold = Number((config && config.jackpot_highlight_threshold) || 100000000);
+      const pVal = jackpotToNumber(merged && merged.jackpots && merged.jackpots.power);
+      const lVal = jackpotToNumber(merged && merged.jackpots && merged.jackpots.lotto);
+      const topName = pVal >= lVal ? "威力彩" : "大樂透";
+      const topVal = Math.max(pVal, lVal);
+      const thresholdYi = (threshold / 100000000).toFixed(threshold % 100000000 === 0 ? 0 : 1);
+
+      if (topVal >= threshold) {
+        strip.classList.add("is-high");
+        badge.textContent = "高額頭獎達標";
+        const yiText = (topVal / 100000000).toFixed(2);
+        textEl.textContent = topName + "預估破 " + yiText + " 億（已達 " + thresholdYi + " 億門檻）";
+      } else {
+        strip.classList.remove("is-high");
+        badge.textContent = "頭獎倒數";
+        const diffWan = Math.max(0, Math.ceil((threshold - topVal) / 10000));
+        textEl.textContent = topName + "距 " + thresholdYi + " 億門檻還差 " + diffWan.toLocaleString("zh-Hant") + " 萬";
+      }
+    }
+
+    function renderCarouselSlide(gameKey) {
+      const body = document.getElementById("carousel-body");
+      const metaEl = document.getElementById("carousel-meta");
+      const ballsEl = document.getElementById("carousel-balls");
+      const tabs = document.querySelectorAll("#carousel-tabs .carousel-tab");
+      if (!body || !metaEl || !ballsEl) return;
+
+      tabs.forEach(function(btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-game") === gameKey);
+      });
+
+      const d = (p1LatestMerged && p1LatestMerged.draws) || {};
+      const rec = d[gameKey] || {};
+      const labels = { lotto: "大樂透", power: "威力彩", daily539: "今彩539" };
+      const period = rec.period ? ("第" + rec.period + "期") : "尚無期別";
+      const dateStr = rec.date || "";
+      metaEl.textContent = (labels[gameKey] || gameKey) + " · " + period + (dateStr ? (" (" + dateStr.slice(5) + ")") : "");
+
+      const nums = Array.isArray(rec.numbers) ? rec.numbers : [];
+      let html = nums.map(function(n) {
+        return "<span class=\"c-ball " + gameKey + "\">" + n + "</span>";
+      }).join("");
+
+      // 今彩539 自動隱藏特別號
+      if (gameKey !== "daily539" && rec.special) {
+        html += "<span class=\"c-ball special\" title=\"特別號\">" + rec.special + "</span>";
+      }
+      ballsEl.innerHTML = html;
+    }
+
+    function switchCarouselGame(gameKey, withFade) {
+      const body = document.getElementById("carousel-body");
+      if (!body) return;
+      if (!withFade) {
+        renderCarouselSlide(gameKey);
+        return;
+      }
+      body.classList.add("fading");
+      setTimeout(function() {
+        renderCarouselSlide(gameKey);
+        body.classList.remove("fading");
+      }, 280);
+    }
+
+    function toggleCarouselVisibility() {
+      p1CarouselHiddenByUser = !p1CarouselHiddenByUser;
+      const w = document.getElementById("carousel-widget");
+      const btn = document.getElementById("btn-toggle-carousel");
+      if (w) w.classList.toggle("hidden", p1CarouselHiddenByUser);
+      if (btn) btn.textContent = p1CarouselHiddenByUser ? "顯示輪播" : "隱藏輪播";
+    }
+
+    function ensureCarouselTimer(config) {
+      const cCfg = (config && config.carousel) || {};
+      const w = document.getElementById("carousel-widget");
+      const enabled = cCfg.enabled !== false && !p1CarouselHiddenByUser;
+      if (w) w.classList.toggle("hidden", !enabled);
+
+      const newGames = Array.isArray(cCfg.games) && cCfg.games.length ? cCfg.games : ["lotto", "power", "daily539"];
+      const newSec = Math.max(4, Number(cCfg.interval_sec) || 8);
+      if (p1CarouselTimer && newSec === p1CarouselIntervalSec && JSON.stringify(newGames) === JSON.stringify(p1CarouselGames)) {
+        return;
+      }
+      p1CarouselGames = newGames;
+      p1CarouselIntervalSec = newSec;
+      if (p1CarouselTimer) clearInterval(p1CarouselTimer);
+      p1CarouselTimer = setInterval(function() {
+        if (p1CarouselHiddenByUser || !p1CarouselGames.length) return;
+        p1CarouselIdx = (p1CarouselIdx + 1) % p1CarouselGames.length;
+        switchCarouselGame(p1CarouselGames[p1CarouselIdx], true);
+      }, p1CarouselIntervalSec * 1000);
+    }
+
+    function updateDualMarquee(config) {
+      const promoEl = document.getElementById("dm-promo-text");
+      const compEl = document.getElementById("dm-compliance-text");
+      if (promoEl) {
+        const m = (config && config.marquee) || {};
+        if (m.urgent_enabled && m.urgent_text) {
+          promoEl.textContent = "【緊急公告】" + String(m.urgent_text).trim();
+        } else {
+          const items = (m.items || [])
+            .filter(function(it) { return it && it.enabled !== false && String(it.text || "").trim(); })
+            .map(function(it) { return String(it.text).trim(); });
+          promoEl.textContent = items.length ? items.join("　◆　") : "歡迎光臨台灣彩券投注站，祝您中大獎！";
+        }
+      }
+      if (compEl) {
+        const cm = (config && config.compliance_marquee) || {};
+        const d = (config && config.disclaimer) || {};
+        const txt = (cm.enabled !== false && cm.text)
+          ? String(cm.text).trim()
+          : (String(d.text || "").trim() || "未滿18歲不得購買或兌領彩券｜敬請量力而為");
+        compEl.textContent = txt;
+      }
+    }
+
+    function updateStaleGuardLamp(lottery) {
+      const lamp = document.getElementById("guard-lamp");
+      const txt = document.getElementById("guard-text");
+      if (!lamp || !txt) return;
+
+      const meta = (lottery && lottery.meta) || {};
+      const srcStatus = String(meta.source_status || "ok").toLowerCase();
+      const updated = String(meta.generated_at || (lottery && lottery.updated_at) || "");
+      let isOver24h = false;
+      if (updated.indexOf("T") > 0) {
+        const ageMs = Date.now() - Date.parse(updated);
+        if (!isNaN(ageMs) && ageMs > STALE_MS) isOver24h = true;
+      }
+
+      let state = "ok";
+      let label = "正常";
+      let title = "資料來源正常（官方 API）";
+
+      if (srcStatus === "fallback") {
+        state = "fallback";
+        label = "攔截假資料";
+        title = "⚠️ 偵測到 fallback 假資料：" + (meta.last_error || "無有效官方快取");
+      } else if (srcStatus === "stale_cache" || isOver24h) {
+        state = "stale_cache";
+        label = "快取備援";
+        title = "目前顯示快取資料：" + (meta.last_error || (isOver24h ? "超過 24 小時未更新" : "等待官方同步"));
+      }
+      if (updated) title += " · 更新時間 " + updated.slice(0, 16).replace("T", " ");
+
+      lamp.className = "guard-lamp " + state;
+      lamp.setAttribute("title", title);
+      txt.textContent = label;
+    }
+
+    function updateP1Widgets(lottery, config, merged) {
+      p1LatestMerged = merged;
+      updateJackpotFocusStrip(merged, config);
+      renderCarouselSlide(p1CarouselGames[p1CarouselIdx] || "lotto");
+      ensureCarouselTimer(config);
+      updateDualMarquee(config);
+      updateStaleGuardLamp(lottery);
+    }
+
+    // 綁定輪播上方標籤點擊切換
+    document.addEventListener("DOMContentLoaded", function() {
+      const tabsWrap = document.getElementById("carousel-tabs");
+      if (tabsWrap) {
+        tabsWrap.addEventListener("click", function(e) {
+          const btn = e.target.closest(".carousel-tab");
+          if (!btn) return;
+          const g = btn.getAttribute("data-game");
+          const idx = p1CarouselGames.indexOf(g);
+          if (idx >= 0) p1CarouselIdx = idx;
+          switchCarouselGame(g, true);
+        });
+      }
+      // P2: 註冊 PWA Service Worker
+      if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        navigator.serviceWorker.register("/sw.js").catch(function() {});
+      }
+    });
+  </script>
+</body>
+</html>

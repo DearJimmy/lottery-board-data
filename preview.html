@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣彩券開獎看板 — 1:1 設計圖精準預覽</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #2c0204;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 外層視窗容器：確保 2618x1472 畫布始終完整等比例居中 */
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* 鎖定與 bg.png 完全一致的邏輯像素畫布 (2618 x 1472) */
+    .stage {
+      position: relative;
+      width: 2618px;
+      height: 1472px;
+      flex: 0 0 auto;
+      background: url("bg.png?v=2026.12.22-r02") 0 0 / 2618px 1472px no-repeat;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+      transform-origin: center center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* === 頭獎 20 個獨立翻牌數字格（每格 1 字，無底色不遮擋原圖邊框） === */
+    .jp-digit {
+      position: absolute;
+      top: 373px;
+      height: 125px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff8e6;
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* === 5 組彩種卡片的金色標題列（期別 / 開獎日期） === */
+    .card-header {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      color: #211005;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* === 5 組彩種卡片的球號 / 星星區（Logo 右側白色內框） === */
+    .card-balls {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .card-balls.tight {
+      justify-content: flex-start;
+      gap: 14px;
+      padding-left: 16px;
+    }
+    .card-balls.spread {
+      justify-content: space-evenly;
+      padding: 0 24px;
+    }
+
+    /* 單顆 3D 彩球容器 */
+    .token-ball {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      flex: 0 0 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 8px rgba(40, 12, 0, 0.28));
+    }
+    .token-ball svg {
+      position: absolute;
+      inset: 0;
+      width: 118px;
+      height: 118px;
+      display: block;
+    }
+    .token-ball span {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* 單顆 3D 五角星容器 */
+    .token-star {
+      position: relative;
+      width: 148px;
+      height: 142px;
+      flex: 0 0 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 8px rgba(50, 8, 8, 0.28));
+    }
+    .token-star svg {
+      position: absolute;
+      inset: 0;
+      width: 148px;
+      height: 142px;
+      display: block;
+    }
+    .token-star span {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      transform: translateY(6px);
+    }
+
+    /* === 對齊檢視模式（按 G 切換 .stage.calib） === */
+    .stage.calib::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background-image:
+        linear-gradient(to right, rgba(0, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 100px 100px;
+    }
+    .stage.calib .jp-digit {
+      outline: 2px solid rgba(0, 255, 255, 0.9);
+      background: rgba(0, 255, 255, 0.12);
+    }
+    .stage.calib .card-header {
+      outline: 2px solid rgba(255, 230, 0, 0.9);
+      background: rgba(255, 230, 0, 0.12);
+    }
+    .stage.calib .card-balls {
+      outline: 2px solid rgba(0, 255, 120, 0.9);
+      background: rgba(0, 255, 120, 0.08);
+    }
+
+    /* === 底部工具列（低干擾半透明膠囊） === */
+    .toolbar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(52, 4, 6, 0.88);
+      border: 1px solid rgba(245, 207, 115, 0.78);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fef08a;
+      font-size: 13px;
+      backdrop-filter: blur(6px);
+      opacity: 0.45;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toolbar:hover { opacity: 1; }
+
+    .btn {
+      background: linear-gradient(180deg, #f5cf73 0%, #c88e24 100%);
+      color: #4a0205;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fef08a;
+      border: 1px solid rgba(245, 207, 115, 0.45);
+    }
+    .status-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fde047;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- 共用 SVG 漸層定義（確保 3D 球體與星星品質 100% 銳利） -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <!-- 藍球 -->
+      <radialGradient id="g-blue" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#69b0f8" />
+        <stop offset="32%" stop-color="#2268bf" />
+        <stop offset="78%" stop-color="#114084" />
+        <stop offset="100%" stop-color="#0b2859" />
+      </radialGradient>
+      <!-- 綠球 -->
+      <radialGradient id="g-green" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#76d86f" />
+        <stop offset="32%" stop-color="#299438" />
+        <stop offset="78%" stop-color="#136423" />
+        <stop offset="100%" stop-color="#0c4416" />
+      </radialGradient>
+      <!-- 紅球 -->
+      <radialGradient id="g-red" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#f2746a" />
+        <stop offset="32%" stop-color="#c92323" />
+        <stop offset="78%" stop-color="#8b0d0d" />
+        <stop offset="100%" stop-color="#5d0707" />
+      </radialGradient>
+      <!-- 橘球 -->
+      <radialGradient id="g-orange" cx="35%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#ffb868" />
+        <stop offset="32%" stop-color="#ee7a1d" />
+        <stop offset="78%" stop-color="#c44d07" />
+        <stop offset="100%" stop-color="#8c3203" />
+      </radialGradient>
+      <!-- 紅星 -->
+      <linearGradient id="g-star-red" x1="20%" y1="5%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#ff6e61" />
+        <stop offset="45%" stop-color="#db221d" />
+        <stop offset="100%" stop-color="#8d090b" />
+      </linearGradient>
+      <!-- 粉紫星 -->
+      <linearGradient id="g-star-pink" x1="20%" y1="5%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#ff8be1" />
+        <stop offset="45%" stop-color="#d6319e" />
+        <stop offset="100%" stop-color="#8e1268" />
+      </linearGradient>
+      <!-- 高光 -->
+      <radialGradient id="g-gloss" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+        <stop offset="60%" stop-color="#ffffff" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <div class="viewport">
+    <main class="stage" id="stage">
+      <!-- 20 個頭獎翻牌格將由 JS 依據實測像素座標建立 -->
+      <div id="jp-layer"></div>
+
+      <!-- 5 組卡片金色標題列（期別 & 開獎日期） -->
+      <div class="card-header" style="left:94px; top:570px; width:1173px; height:68px;">
+        <span id="p-power">-</span><span id="d-power">-</span>
+      </div>
+      <div class="card-header" style="left:1346px; top:570px; width:1174px; height:68px;">
+        <span id="p-lotto">-</span><span id="d-lotto">-</span>
+      </div>
+      <div class="card-header" style="left:93px; top:867px; width:1174px; height:69px;">
+        <span id="p-star3">-</span><span id="d-star3">-</span>
+      </div>
+      <div class="card-header" style="left:1346px; top:867px; width:1174px; height:69px;">
+        <span id="p-star4">-</span><span id="d-star4">-</span>
+      </div>
+      <div class="card-header" style="left:94px; top:1165px; width:1173px; height:69px;">
+        <span id="p-daily539">-</span><span id="d-daily539">-</span>
+      </div>
+
+      <!-- 5 組卡片號碼區（Logo 右側白色內框） -->
+      <div id="b-power"    class="card-balls tight"  style="left:312px;  top:640px; width:930px; height:165px;"></div>
+      <div id="b-lotto"    class="card-balls tight"  style="left:1568px; top:640px; width:927px; height:165px;"></div>
+      <div id="b-star3"    class="card-balls spread" style="left:303px;  top:938px; width:939px; height:164px;"></div>
+      <div id="b-star4"    class="card-balls spread" style="left:1574px; top:938px; width:921px; height:164px;"></div>
+      <div id="b-daily539" class="card-balls spread" style="left:323px;  top:1236px; width:919px; height:164px;"></div>
+    </main>
+  </div>
+
+  <div class="toolbar">
+    <span id="status-pill" class="status-pill">載入中...</span>
+    <button class="btn" id="mode-btn" onclick="toggleMode()">切換至設計圖範例值</button>
+    <button class="btn secondary" onclick="toggleGrid()">對齊格線 (G)</button>
+    <button class="btn secondary" onclick="syncLive()">立即同步</button>
+    <button class="btn secondary" onclick="toggleFullscreen()">全螢幕</button>
+  </div>
+
+  <script>
+    const STAGE_W = 2618;
+    const STAGE_H = 1472;
+
+    // 20 個頭獎翻牌格實測像素座標 (x, w) — 垂直區間統一 y=373, h=125
+    const JP_SLOTS = {
+      powerBillions: [ [339, 71], [417, 70] ],
+      powerTail:     [ [545, 70], [623, 69], [700, 69], [777, 69], [854, 69], [931, 69], [1008, 69], [1085, 70] ],
+      lottoBillions: [ [1596, 70], [1674, 70] ],
+      lottoTail:     [ [1802, 70], [1880, 69], [1957, 69], [2034, 70], [2112, 69], [2189, 69], [2266, 69], [2343, 70] ]
+    };
+
+    // 與設計圖完全相同的範例資料，方便 1:1 疊圖驗收
+    const DESIGN_SAMPLE = {
+      updated_at: "設計圖對照範例",
+      jackpots: {
+        power: { billions: "99", tail: "00000000" },
+        lotto: { billions: "01", tail: "00000000" }
+      },
+      draws: {
+        power:    { period: "123456789", date: "2024-01-01", numbers: ["01", "02", "03", "04", "05", "06"], special: "08" },
+        lotto:    { period: "123456789", date: "2024-01-01", numbers: ["01", "02", "03", "04", "05", "06"], special: "09" },
+        star3:    { period: "123456789", date: "2024-01-01", numbers: ["01", "02", "03"] },
+        star4:    { period: "123456789", date: "2024-01-01", numbers: ["01", "02", "03", "05"] },
+        daily539: { period: "123456789", date: "2024-01-01", numbers: ["01", "02", "03", "04", "09"] }
+      }
+    };
+
+    let mode = "live"; // "live" | "sample"
+    let liveData = null;
+
+    function fitStage() {
+      const stage = document.getElementById("stage");
+      const scale = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+      stage.style.transform = "scale(" + scale + ")";
+    }
+
+    function buildJackpotSlots() {
+      const layer = document.getElementById("jp-layer");
+      layer.innerHTML = "";
+      Object.keys(JP_SLOTS).forEach(function(group) {
+        JP_SLOTS[group].forEach(function(rect, idx) {
+          const div = document.createElement("div");
+          div.className = "jp-digit";
+          div.id = "jp-" + group + "-" + idx;
+          div.style.left = rect[0] + "px";
+          div.style.width = rect[1] + "px";
+          div.textContent = "0";
+          layer.appendChild(div);
+        });
+      });
+    }
+
+    function formatDateWithWeekday(dateStr) {
+      if (!dateStr) return "-";
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
+      if (!m) return dateStr;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const wk = ["日", "一", "二", "三", "四", "五", "六"][dt.getDay()];
+      return dateStr + " (" + wk + ")";
+    }
+
+    function ballSVG(gradId) {
+      return (
+        '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+          '<circle cx="60" cy="60" r="56" fill="url(#' + gradId + ')" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" />' +
+          '<ellipse cx="44" cy="30" rx="22" ry="13" fill="url(#g-gloss)" transform="rotate(-18 44 30)" />' +
+          '<path d="M22 76 A44 44 0 0 0 98 76" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4" stroke-linecap="round" />' +
+        '</svg>'
+      );
+    }
+
+    function starSVG(gradId, strokeColor) {
+      // 飽滿圓角五角星（對應設計圖的 3星彩 / 4星彩 造型）
+      const starPath =
+        "M74,10 C78,10 81,13 83,18 L94,45 L123,47 C131,48 134,57 128,63 L106,82 " +
+        "L113,111 C115,119 107,125 100,121 L74,105 L48,121 C41,125 33,119 35,111 " +
+        "L42,82 L20,63 C14,57 17,48 25,47 L54,45 L65,18 C67,13 70,10 74,10 Z";
+      return (
+        '<svg viewBox="0 0 148 136" aria-hidden="true">' +
+          '<path d="' + starPath + '" fill="url(#' + gradId + ')" stroke="' + strokeColor + '" stroke-width="4" stroke-linejoin="round" />' +
+          '<path d="' + starPath + '" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2" transform="translate(74,66) scale(0.88) translate(-74,-66)" />' +
+          '<ellipse cx="64" cy="40" rx="18" ry="10" fill="url(#g-gloss)" transform="rotate(-14 64 40)" />' +
+        '</svg>'
+      );
+    }
+
+    function renderJackpots(jackpots) {
+      const jp = jackpots || {};
+      const p = jp.power || {};
+      const l = jp.lotto || {};
+      const sets = {
+        powerBillions: String(p.billions || "00").padStart(2, "0").slice(-2),
+        powerTail:     String(p.tail || "00000000").padStart(8, "0").slice(-8),
+        lottoBillions: String(l.billions || "00").padStart(2, "0").slice(-2),
+        lottoTail:     String(l.tail || "00000000").padStart(8, "0").slice(-8)
+      };
+      Object.keys(sets).forEach(function(group) {
+        const str = sets[group];
+        for (let i = 0; i < str.length; i++) {
+          const el = document.getElementById("jp-" + group + "-" + i);
+          if (el) el.textContent = str[i];
+        }
+      });
+    }
+
+    function renderTokenGroup(containerId, nums, kind, grad, extra) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      let html = (nums || []).map(function(n) {
+        if (kind === "ball") {
+          return '<div class="token-ball">' + ballSVG(grad) + '<span>' + n + '</span></div>';
+        }
+        return '<div class="token-star">' + starSVG(grad, extra) + '<span>' + n + '</span></div>';
+      }).join("");
+      if (kind === "ball" && extra && extra.num) {
+        html += '<div class="token-ball">' + ballSVG(extra.grad) + '<span>' + extra.num + '</span></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function renderAll(data, label) {
+      if (!data) return;
+      renderJackpots(data.jackpots);
+      const d = data.draws || {};
+      const metaList = ["power", "lotto", "star3", "star4", "daily539"];
+      metaList.forEach(function(key) {
+        const item = d[key] || {};
+        const pEl = document.getElementById("p-" + key);
+        const dEl = document.getElementById("d-" + key);
+        if (pEl) pEl.textContent = item.period ? ("第 " + item.period + " 期") : "-";
+        if (dEl) dEl.textContent = item.date ? ("開獎日期：" + formatDateWithWeekday(item.date)) : "-";
+      });
+
+      renderTokenGroup("b-power",    (d.power && d.power.numbers) || [],    "ball", "g-blue",      { num: d.power && d.power.special, grad: "g-green" });
+      renderTokenGroup("b-lotto",    (d.lotto && d.lotto.numbers) || [],    "ball", "g-blue",      { num: d.lotto && d.lotto.special, grad: "g-red" });
+      renderTokenGroup("b-star3",    (d.star3 && d.star3.numbers) || [],    "star", "g-star-red",  "#fff1e6");
+      renderTokenGroup("b-star4",    (d.star4 && d.star4.numbers) || [],    "star", "g-star-pink", "#ffe8f7");
+      renderTokenGroup("b-daily539", (d.daily539 && d.daily539.numbers) || [], "ball", "g-orange", null);
+
+      const pill = document.getElementById("status-pill");
+      if (pill) {
+        const stamp = (data.updated_at && data.updated_at.indexOf("T") > 0)
+          ? " · " + data.updated_at.slice(0, 16).replace("T", " ")
+          : "";
+        pill.textContent = label + stamp;
+      }
+    }
+
+    async function syncLive() {
+      try {
+        const res = await fetch("./lottery.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        liveData = await res.json();
+        if (mode === "live") {
+          renderAll(liveData, "即時資料預覽");
+        }
+      } catch (err) {
+        if (mode === "live") {
+          renderAll(DESIGN_SAMPLE, "讀取失敗，改顯示範例值");
+        }
+      }
+    }
+
+    function toggleMode() {
+      const btn = document.getElementById("mode-btn");
+      if (mode === "live") {
+        mode = "sample";
+        btn.textContent = "切換回真實 lottery.json";
+        renderAll(DESIGN_SAMPLE, "設計圖 1:1 範例值");
+      } else {
+        mode = "live";
+        btn.textContent = "切換至設計圖範例值";
+        if (liveData) renderAll(liveData, "即時資料預覽");
+        else syncLive();
+      }
+    }
+
+    function toggleGrid() {
+      document.getElementById("stage").classList.toggle("calib");
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      } else {
+        document.exitFullscreen().catch(function(){});
+      }
+    }
+
+    window.addEventListener("resize", fitStage);
+    window.addEventListener("keydown", function(e) {
+      if (e.code === "KeyG") toggleGrid();
+    });
+    window.addEventListener("DOMContentLoaded", function() {
+      buildJackpotSlots();
+      fitStage();
+      renderAll(DESIGN_SAMPLE, "初始化中...");
+      syncLive();
+      setInterval(syncLive, 15 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>

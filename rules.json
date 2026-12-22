@@ -1,0 +1,108 @@
+{
+  "version": "2026.12.22-r02",
+  "default_host": "127.0.0.1",
+  "default_port": 8088,
+  "timezone_offset_hours": 8,
+  "max_marquee_chars": 26,
+  "max_log_lines": 500,
+  "keep_log_lines": 350,
+  "max_audit_lines": 1000,
+  "keep_audit_lines": 700,
+  "max_release_backups": 5,
+  "jackpot_warn_min": {
+    "power": 50000000,
+    "lotto": 30000000
+  },
+  "games": [
+    {
+      "key": "power",
+      "name": "威力彩",
+      "main_count": 6,
+      "has_special": true,
+      "pad": 2,
+      "draw_weekdays": [
+        1,
+        4
+      ]
+    },
+    {
+      "key": "lotto",
+      "name": "大樂透",
+      "main_count": 6,
+      "has_special": true,
+      "pad": 2,
+      "draw_weekdays": [
+        2,
+        5
+      ]
+    },
+    {
+      "key": "star3",
+      "name": "3星彩",
+      "main_count": 3,
+      "has_special": false,
+      "pad": 1,
+      "draw_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "key": "star4",
+      "name": "4星彩",
+      "main_count": 4,
+      "has_special": false,
+      "pad": 1,
+      "draw_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "key": "daily539",
+      "name": "今彩539",
+      "main_count": 5,
+      "has_special": false,
+      "pad": 2,
+      "draw_weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "package_files": [
+    "Start_Mac.command",
+    "start_win.bat",
+    "start_mac.sh",
+    "index.html",
+    "admin.html",
+    "bg.png",
+    "bg_ram_cny.png",
+    "bg_ram_cny_locked.png",
+    "server.py",
+    "sync_lottery.py",
+    "rules.json",
+    "themes.json",
+    "config.json",
+    "lottery.json",
+    "sync_status.json",
+    "README.txt",
+    "DEPLOY_LOG.md"
+  ],
+  "jackpot_guarantee_floor": {
+    "power": 200000000,
+    "lotto": 100000000
+  }
+}

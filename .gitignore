@@ -1,0 +1,17 @@
+# Virtual environments & caches
+.venv/
+.venv-qa/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Runtime & release archives (large binaries)
+runtime/
+releases/
+_archive_bak/
+tests/screenshots/
+
+# Logs & temporary files
+*.log
+*.tmp
+.lottery_*.tmp

@@ -1,0 +1,72 @@
+name: Update Taiwan Lottery Data
+
+on:
+  schedule:
+    # 台北時間週一至週六 22:10（UTC 14:10）及 22:30（UTC 14:30）各執行一次
+    - cron: "10 14 * * 1-6"
+    - cron: "30 14 * * 1-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Taipei
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --upgrade pip requests
+
+      - name: Fetch latest Taiwan Lottery results
+        id: fetch
+        run: python3 fetch_lottery.py
+
+      - name: Commit and push updated lottery.json
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet lottery.json; then
+            echo "No changes in lottery.json"
+          else
+            git add lottery.json
+            git commit -m "chore: update lottery.json ($(date '+%Y-%m-%d %H:%M %Z'))"
+            git push
+          fi
+
+      - name: Send Telegram failure alert
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Telegram secrets not configured; skipping webhook alert."
+            exit 0
+          fi
+          ERR_TEXT=$(python3 -c '
+          import json, os
+          try:
+              d = json.load(open("lottery.json", encoding="utf-8"))
+              print(d.get("meta", {}).get("last_error", "unknown"))
+          except Exception as e:
+              print(str(e))
+          ')
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ 台彩電子看板自動更新失敗（已啟動 Atomic Guard 不覆寫）
+          時間：$(date '+%Y-%m-%d %H:%M:%S %Z')
+          錯誤：${ERR_TEXT}
+          紀錄：${RUN_URL}"
