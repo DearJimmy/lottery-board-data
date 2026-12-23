@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "version": "2026.12.23-r06",
+  "channel": "stable",
+  "generated_at": "2026-12-23T09:00:05.259643+08:00",
+  "base_url": "",
+  "files": {
+    "index.html": {
+      "sha256": "d867e920b036b4ec12b5aa6a027cd2f57a07d60858d5a2deb00f0a06947abe0b",
+      "size": 138308
+    },
+    "admin.html": {
+      "sha256": "69305805e9b3e7fde8f784eef40411178b6ac4a4a72312d08e305fb384752089",
+      "size": 113746
+    },
+    "themes.json": {
+      "sha256": "7a118a5795ccd18af5286783a405536dd7b0497d298487d2f9295888e6f17915",
+      "size": 13828
+    },
+    "rules.json": {
+      "sha256": "5786e77e6f58ff62cc91c2b5f2f2368e09c93619095c2fe27f9903f3d444aba9",
+      "size": 2199
+    },
+    "manifest.json": {
+      "sha256": "7cc85d3bd0339c0d9cb1e1621fc5722b3862f79731b4f7087dc472cb9449ac47",
+      "size": 533
+    },
+    "sw.js": {
+      "sha256": "162ca91d19fce99fbfcde5705b1131c9c8c59624e7919a274afad6eb0c80532a",
+      "size": 2287
+    },
+    "bg.png": {
+      "sha256": "9f764e2e879c9524557cab838278595903e09ee0f38ce60d41daf38178671ced",
+      "size": 2492219
+    },
+    "bg_ram_cny_locked.png": {
+      "sha256": "b623094d7cd22efef300904e5a080427d6957fa26458dba6d24f0fcb11cbec59",
+      "size": 2935405
+    },
+    "bg_ram_spring_locked.jpg": {
+      "sha256": "03c0ec9d6d6b9faf553225a034fee9c6aae5c3b00b8a99f920149f9fadaa17e3",
+      "size": 607834
+    },
+    "bg_christmas_locked.jpg": {
+      "sha256": "f76c60d3af9f63ea0cc0ffa6e83dc84f1474c3bd24000e813eb77837617beee0",
+      "size": 799919
+    },
+    "bg_dongzhi_locked.jpg": {
+      "sha256": "e5da6668d66cf543635b8e9b68edc5134bba1408423580dc1df37d37dfbcfe79",
+      "size": 890556
+    }
+  }
+}

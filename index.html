@@ -81,13 +81,96 @@
       align-items: center;
       justify-content: center;
       background: #071324;
+      overflow: hidden;
+    }
+    .sd-poster-bg {
+      position: absolute;
+      inset: -40px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(28px) brightness(0.42) saturate(1.15);
+      transform: scale(1.08);
+      transition: background-image 0.5s ease;
+      pointer-events: none;
     }
     .sd-poster-img {
-      max-width: 100%;
-      max-height: 100%;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
+      padding: clamp(72px, 8.2vh, 88px) 16px 76px 16px;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      pointer-events: none;
+      filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.55));
+    }
+    .sd-poster-img.active { opacity: 1; }
+    .sd-poster-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 66px;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .sd-poster-dot {
+      width: 24px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      transition: all 0.3s ease;
+    }
+    .sd-poster-dot.active {
+      width: 38px;
+      background: linear-gradient(90deg, #f5cf73 0%, #fde047 100%);
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.7);
+    }
+    .sd-countdown-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 28px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+    .sd-countdown-pill {
+      align-self: center;
+      margin-bottom: 6px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(22, 6, 10, 0.68);
+      border: 1px solid rgba(245, 207, 115, 0.48);
+      color: #fff6d2;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+    }
+    .sd-countdown-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.48);
+      overflow: hidden;
+    }
+    .sd-countdown-bar {
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform: scaleX(1);
+      background: linear-gradient(90deg, #c88e24 0%, #f5cf73 60%, #fef08a 100%);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.72);
     }
     .sd-promo {
       width: min(1440px, 92vw);
@@ -194,7 +277,7 @@
       width: 2618px;
       height: 1472px;
       flex: 0 0 auto;
-      background: url("bg.png?v=2026.12.22-r02") 0 0 / 2618px 1472px no-repeat;
+      background: url("bg.png?v=2026.12.23-r06") 0 0 / 2618px 1472px no-repeat;
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
       transform-origin: center center;
       overflow: hidden;
@@ -514,45 +597,773 @@
     .stage.calib .card-header { outline: 2px solid rgba(255, 230, 0, 0.9); background: rgba(255, 230, 0, 0.12); }
     .stage.calib .card-balls { outline: 2px solid rgba(0, 255, 120, 0.9); background: rgba(0, 255, 120, 0.08); }
 
-    /* === 節日主題視覺層（過年／新春） === */
+    /* === 節日主題視覺層（平日經典／過年賀歲／新春迎財，統一比照聖誕版規格） === */
+    html.theme-classic, body.theme-classic {
+      background-color: #2c0204;
+    }
+    .stage.theme-classic .notice-card {
+      animation: classicGoldGlow 4.6s ease-in-out infinite alternate;
+    }
+    @keyframes classicGoldGlow {
+      0% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 244, 196, 0.35); }
+      100% { box-shadow: 0 10px 30px rgba(240, 196, 100, 0.24), inset 0 0 22px rgba(254, 240, 138, 0.16); }
+    }
+    body.theme-classic .top-hud-bar {
+      background: rgba(44, 4, 8, 0.88);
+      border-color: rgba(245, 207, 115, 0.52);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(245, 207, 115, 0.1);
+    }
+    body.theme-classic .dual-marquee {
+      background: rgba(34, 3, 6, 0.92);
+      border-top-color: rgba(245, 207, 115, 0.48);
+    }
+    body.theme-classic .guard-lamp {
+      background: rgba(34, 3, 6, 0.94);
+      border-color: rgba(245, 207, 115, 0.5);
+    }
+    .classic-effects, .festive-effects {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 25;
+      display: none;
+    }
+    .stage.theme-classic .classic-effects { display: block; }
+    .classic-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 165px;
+      background:
+        radial-gradient(circle at 9% 26%, rgba(255, 210, 120, 0.48) 0, rgba(255, 210, 120, 0) 64px),
+        radial-gradient(circle at 22% 16%, rgba(255, 224, 148, 0.36) 0, rgba(255, 224, 148, 0) 56px),
+        radial-gradient(circle at 78% 16%, rgba(255, 224, 148, 0.36) 0, rgba(255, 224, 148, 0) 56px),
+        radial-gradient(circle at 91% 26%, rgba(255, 210, 120, 0.48) 0, rgba(255, 210, 120, 0) 64px);
+      animation: classicGlowPulse 4.2s ease-in-out infinite alternate;
+    }
+    @keyframes classicGlowPulse {
+      0% { opacity: 0.42; }
+      100% { opacity: 0.95; }
+    }
+    .classic-sparkles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(3px 3px at 6% 20%, rgba(255, 232, 152, 0.85) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 15% 42%, rgba(255, 240, 184, 0.72) 40%, transparent 100%),
+        radial-gradient(3px 3px at 85% 38%, rgba(255, 232, 152, 0.78) 40%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 94% 22%, rgba(255, 220, 128, 0.88) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 4% 82%, rgba(255, 232, 152, 0.68) 40%, transparent 100%),
+        radial-gradient(3px 3px at 96% 80%, rgba(255, 232, 152, 0.74) 40%, transparent 100%);
+      animation: xmasSparkle 3.4s ease-in-out infinite alternate;
+    }
+
+    html.theme-ram_cny, body.theme-ram_cny {
+      background-color: #3a0407;
+    }
+    html.theme-ram_spring, body.theme-ram_spring {
+      background-color: #3f0906;
+    }
     .stage.theme-ram_cny {
       box-shadow: 0 24px 90px rgba(180, 30, 20, 0.65), inset 0 0 0 10px rgba(245, 207, 115, 0.35);
     }
     .stage.theme-ram_cny .marquee-box {
-      box-shadow: inset 0 0 28px rgba(254, 240, 138, 0.28);
+      background: transparent;
+      box-shadow: none;
     }
     .stage.theme-ram_cny .notice-card {
       border-color: #ffd86b;
       box-shadow: 0 10px 30px rgba(120, 10, 10, 0.55), inset 0 0 24px rgba(251, 191, 36, 0.16);
+      animation: cnyGoldGlow 3.6s ease-in-out infinite alternate;
     }
     .stage.theme-ram_spring {
       box-shadow: 0 24px 90px rgba(217, 119, 6, 0.55), inset 0 0 0 10px rgba(253, 224, 71, 0.4);
     }
     .stage.theme-ram_spring .marquee-box {
-      box-shadow: inset 0 0 28px rgba(253, 230, 138, 0.35);
+      background: transparent;
+      box-shadow: none;
     }
     .stage.theme-ram_spring .notice-card {
       border-color: #fde68a;
       background: linear-gradient(180deg, rgba(128, 22, 16, 0.9) 0%, rgba(84, 14, 10, 0.93) 100%);
+      animation: cnyGoldGlow 3.8s ease-in-out infinite alternate;
+    }
+    @keyframes cnyGoldGlow {
+      0% { box-shadow: 0 10px 28px rgba(120, 10, 10, 0.5), inset 0 0 18px rgba(251, 191, 36, 0.14); }
+      100% { box-shadow: 0 10px 34px rgba(253, 224, 71, 0.32), inset 0 0 30px rgba(254, 240, 138, 0.28); }
+    }
+    body.theme-ram_cny .top-hud-bar,
+    body.theme-ram_spring .top-hud-bar {
+      background: rgba(68, 8, 12, 0.9);
+      border-color: rgba(253, 224, 71, 0.65);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 14px rgba(253, 224, 71, 0.15);
+    }
+    body.theme-ram_cny .dual-marquee,
+    body.theme-ram_spring .dual-marquee {
+      background: rgba(54, 6, 9, 0.94);
+      border-top-color: rgba(253, 224, 71, 0.6);
+    }
+    body.theme-ram_cny .theme-badge,
+    body.theme-ram_spring .theme-badge {
+      border-color: #fde047;
+      background: linear-gradient(180deg, rgba(146, 18, 24, 0.96) 0%, rgba(92, 8, 12, 0.98) 100%);
+      color: #fff6d2;
+    }
+    body.theme-ram_cny .guard-lamp,
+    body.theme-ram_spring .guard-lamp {
+      background: rgba(56, 6, 10, 0.96);
+      border-color: rgba(253, 224, 71, 0.6);
+    }
+    .stage.theme-ram_cny .festive-effects,
+    .stage.theme-ram_spring .festive-effects {
+      display: block;
+    }
+    .festive-lantern-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 175px;
+      background:
+        radial-gradient(circle at 7% 26%, rgba(255, 198, 88, 0.58) 0, rgba(255, 198, 88, 0) 68px),
+        radial-gradient(circle at 20% 14%, rgba(254, 240, 138, 0.46) 0, rgba(254, 240, 138, 0) 56px),
+        radial-gradient(circle at 80% 14%, rgba(254, 240, 138, 0.46) 0, rgba(254, 240, 138, 0) 56px),
+        radial-gradient(circle at 93% 26%, rgba(255, 198, 88, 0.58) 0, rgba(255, 198, 88, 0) 68px);
+      animation: xmasTwinkle 3.2s ease-in-out infinite alternate;
+    }
+    .festive-sparkles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(3.5px 3.5px at 6% 20%, rgba(255, 228, 120, 0.95) 40%, transparent 100%),
+        radial-gradient(3px 3px at 14% 46%, rgba(254, 240, 138, 0.86) 40%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 26% 12%, rgba(255, 210, 96, 0.9) 40%, transparent 100%),
+        radial-gradient(3px 3px at 74% 14%, rgba(254, 240, 138, 0.88) 40%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 87% 36%, rgba(255, 228, 120, 0.92) 40%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 95% 22%, rgba(255, 208, 96, 0.95) 40%, transparent 100%),
+        radial-gradient(3px 3px at 4% 84%, rgba(255, 228, 120, 0.82) 40%, transparent 100%),
+        radial-gradient(3px 3px at 96% 80%, rgba(255, 228, 120, 0.85) 40%, transparent 100%);
+      animation: xmasSparkle 2.6s ease-in-out infinite alternate;
+    }
+    .festive-gold-dust {
+      position: absolute;
+      inset: 0 0 -120px 0;
+      background-image:
+        radial-gradient(4px 4px at 9% 18%, rgba(255, 222, 118, 0.82) 45%, transparent 100%),
+        radial-gradient(3px 3px at 21% 42%, rgba(254, 240, 138, 0.72) 45%, transparent 100%),
+        radial-gradient(4.5px 4.5px at 34% 24%, rgba(251, 191, 36, 0.76) 45%, transparent 100%),
+        radial-gradient(3px 3px at 67% 38%, rgba(254, 240, 138, 0.7) 45%, transparent 100%),
+        radial-gradient(4px 4px at 81% 16%, rgba(255, 222, 118, 0.82) 45%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 92% 48%, rgba(251, 191, 36, 0.74) 45%, transparent 100%),
+        radial-gradient(4px 4px at 14% 76%, rgba(255, 222, 118, 0.72) 45%, transparent 100%),
+        radial-gradient(4.5px 4.5px at 86% 74%, rgba(251, 191, 36, 0.76) 45%, transparent 100%);
+      background-size: 680px 440px;
+      animation: festiveGoldRise 22s linear infinite;
+      opacity: 0.68;
+    }
+    @keyframes festiveGoldRise {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(24px, -220px, 0); }
+      100% { transform: translate3d(-12px, -440px, 0); }
+    }
+    /* === 新春期間限定動效（晨光金芒 + 桃花瓣飄落 + 金粉流光，僅在 .stage.theme-ram_spring 啟用） === */
+    .spring-effects {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 26;
+      display: none;
+    }
+    .stage.theme-ram_spring .spring-effects {
+      display: block;
+    }
+    .spring-sunbeams {
+      position: absolute;
+      top: -140px;
+      left: -10%;
+      width: 120%;
+      height: 520px;
+      background:
+        linear-gradient(122deg, rgba(255, 224, 138, 0) 24%, rgba(255, 232, 162, 0.22) 32%, rgba(255, 224, 138, 0) 40%),
+        linear-gradient(112deg, rgba(255, 214, 128, 0) 48%, rgba(255, 236, 178, 0.18) 54%, rgba(255, 214, 128, 0) 60%),
+        linear-gradient(132deg, rgba(255, 224, 138, 0) 66%, rgba(255, 232, 162, 0.16) 72%, rgba(255, 224, 138, 0) 78%);
+      filter: blur(8px);
+      animation: springSunBreath 6.4s ease-in-out infinite alternate;
+    }
+    @keyframes springSunBreath {
+      0% { opacity: 0.35; transform: translate3d(-18px, 0, 0); }
+      100% { opacity: 0.82; transform: translate3d(22px, 10px, 0); }
+    }
+    .spring-petal {
+      position: absolute;
+      top: -48px;
+      width: 18px;
+      height: 12px;
+      border-radius: 80% 10% 80% 10%;
+      background: radial-gradient(circle at 35% 35%, #ffd6e7 0%, #f79bbb 65%, #e26d95 100%);
+      box-shadow: 0 0 8px rgba(255, 200, 220, 0.55);
+      opacity: 0;
+      animation: springPetalDrift linear infinite;
+    }
+    .spring-petal.p1  { left: 4%;  animation-duration: 14s; animation-delay: 0s;   width: 20px; height: 13px; }
+    .spring-petal.p2  { left: 11%; animation-duration: 17s; animation-delay: -5s;  width: 15px; height: 10px; }
+    .spring-petal.p3  { left: 22%; animation-duration: 15s; animation-delay: -9s;  width: 18px; height: 12px; }
+    .spring-petal.p4  { left: 34%; animation-duration: 19s; animation-delay: -3s;  width: 14px; height: 9px; }
+    .spring-petal.p5  { left: 48%; animation-duration: 16s; animation-delay: -11s; width: 17px; height: 11px; }
+    .spring-petal.p6  { left: 63%; animation-duration: 18s; animation-delay: -7s;  width: 19px; height: 12px; }
+    .spring-petal.p7  { left: 76%; animation-duration: 14.5s; animation-delay: -2s; width: 16px; height: 11px; }
+    .spring-petal.p8  { left: 85%; animation-duration: 16.5s; animation-delay: -8s; width: 21px; height: 13px; }
+    .spring-petal.p9  { left: 92%; animation-duration: 15.5s; animation-delay: -4s; width: 15px; height: 10px; }
+    .spring-petal.p10 { left: 97%; animation-duration: 18.5s; animation-delay: -12s; width: 17px; height: 11px; }
+    @keyframes springPetalDrift {
+      0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
+      10%  { opacity: 0.78; }
+      50%  { opacity: 0.68; transform: translate3d(-65px, 760px, 0) rotate(165deg); }
+      90%  { opacity: 0.55; }
+      100% { opacity: 0;    transform: translate3d(-120px, 1560px, 0) rotate(330deg); }
+    }
+    .spring-border-shimmer {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 28px rgba(253, 224, 71, 0.28), inset 0 0 0 6px rgba(248, 206, 108, 0.36);
+      animation: springBorderGlow 4.2s ease-in-out infinite alternate;
+    }
+    @keyframes springBorderGlow {
+      0%   { opacity: 0.48; }
+      100% { opacity: 1; }
+    }
+    /* === 新春滿版最大化版面（2688x1512：最大化原本 3D SVG 彩球 + 2+8 頭獎翻牌格 + 彩種徽章） === */
+    .rs-overlay {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+      z-index: 11;
+    }
+    .stage.layout-ram_spring .rs-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rs-yi {
+      color: #ffe8a3;
+      font-size: 46px;
+      font-weight: 900;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+    }
+    .rs-jp-logo,
+    .rs-game-logo {
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .rs-jp-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(60, 20, 0, 0.14));
+    }
+    .rs-game-logo {
+      width: 196px;
+      height: 112px;
+    }
+    .rs-game-logo img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .stage.layout-ram_spring .jp-digit {
+      background: linear-gradient(180deg, rgba(108, 18, 22, 0.92) 0%, rgba(56, 8, 10, 0.94) 49%, rgba(36, 4, 6, 0.96) 51%, rgba(82, 12, 16, 0.94) 100%);
+      border: 1.5px solid rgba(248, 206, 108, 0.62);
+      border-radius: 10px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+      color: #fff6d2;
+      font-weight: 800;
+      z-index: 11;
+    }
+    .stage.layout-ram_spring .card-header {
+      white-space: nowrap;
+      padding: 0 24px;
+      letter-spacing: 0;
+      color: #3a1a05;
+    }
+    .stage.layout-ram_spring .card-balls.tight {
+      justify-content: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+    .stage.layout-ram_spring .card-balls.spread {
+      justify-content: space-evenly;
+      padding: 0 24px;
+    }
+    /* 最大化原本 3D SVG 彩球尺寸 */
+    .stage.layout-ram_spring .token-ball {
+      width: 128px;
+      height: 128px;
+      flex: 0 0 128px;
+    }
+    .stage.layout-ram_spring .token-ball svg {
+      width: 128px;
+      height: 128px;
+    }
+    .stage.layout-ram_spring .token-ball span {
+      font-size: 66px;
+    }
+    .stage.layout-ram_spring #b-star3 .token-ball,
+    .stage.layout-ram_spring #b-star4 .token-ball {
+      width: 160px;
+      height: 160px;
+      flex: 0 0 160px;
+    }
+    .stage.layout-ram_spring #b-star3 .token-ball svg,
+    .stage.layout-ram_spring #b-star4 .token-ball svg {
+      width: 160px;
+      height: 160px;
+    }
+    .stage.layout-ram_spring #b-star3 .token-ball span,
+    .stage.layout-ram_spring #b-star4 .token-ball span {
+      font-size: 78px;
+    }
+    .stage.layout-ram_spring #b-daily539 .token-ball {
+      width: 152px;
+      height: 152px;
+      flex: 0 0 152px;
+    }
+    .stage.layout-ram_spring #b-daily539 .token-ball svg {
+      width: 152px;
+      height: 152px;
+    }
+    .stage.layout-ram_spring #b-daily539 .token-ball span {
+      font-size: 74px;
+    }
+    .stage.layout-ram_spring .notice-card {
+      border-radius: 22px;
+      border: 3px solid #f6cf78;
+      background: linear-gradient(180deg, rgba(146, 20, 18, 0.9) 0%, rgba(96, 12, 10, 0.94) 100%);
+    }
+    .stage.layout-ram_spring .notice-head {
+      height: 68px;
+      padding: 0 36px;
+      background: linear-gradient(180deg, #fae094 0%, #dfb04c 100%);
+      font-size: 34px;
+    }
+    .stage.layout-ram_spring .notice-body {
+      padding: 18px 40px;
+      font-size: 36px;
+    }
+    /* === 聖誕節主題（松綠雪夜）：滿版底色 + 雙層飄雪 + 暖金串燈微閃 + 金粉星芒 === */
+    html.theme-christmas, body.theme-christmas {
+      background-color: #072016;
+    }
+    .stage.theme-christmas {
+      box-shadow: 0 24px 90px rgba(6, 46, 32, 0.72), inset 0 0 0 10px rgba(242, 207, 114, 0.35);
+    }
+    .stage.theme-christmas .notice-card {
+      border-color: #f3ce6c;
+      background: linear-gradient(180deg, rgba(16, 62, 43, 0.92) 0%, rgba(10, 42, 29, 0.95) 100%);
+      box-shadow: 0 10px 28px rgba(4, 24, 16, 0.55), inset 0 0 22px rgba(243, 206, 108, 0.14);
+      animation: xmasGoldGlow 4.2s ease-in-out infinite alternate;
+    }
+    @keyframes xmasGoldGlow {
+      0% { box-shadow: 0 10px 28px rgba(4, 24, 16, 0.55), inset 0 0 18px rgba(243, 206, 108, 0.12); }
+      100% { box-shadow: 0 10px 32px rgba(243, 206, 108, 0.28), inset 0 0 28px rgba(254, 240, 138, 0.24); }
+    }
+    .stage.theme-christmas .today-pill {
+      background: #114b34;
+      color: #fff3c4;
+    }
+    body.theme-christmas .theme-badge {
+      border-color: #f3ce6c;
+      background: linear-gradient(180deg, rgba(18, 70, 48, 0.96) 0%, rgba(10, 42, 29, 0.98) 100%);
+      color: #fff6d2;
+    }
+    body.theme-christmas .top-hud-bar {
+      background: rgba(7, 36, 24, 0.88);
+      border-color: rgba(243, 206, 108, 0.58);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(243, 206, 108, 0.12);
+    }
+    body.theme-christmas .dual-marquee {
+      background: rgba(6, 30, 20, 0.92);
+      border-top-color: rgba(243, 206, 108, 0.55);
+    }
+    body.theme-christmas .guard-lamp {
+      background: rgba(7, 34, 23, 0.95);
+      border-color: rgba(243, 206, 108, 0.6);
+    }
+    .xmas-effects {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 25;
+      display: none;
+    }
+    .stage.theme-christmas .xmas-effects {
+      display: block;
+    }
+    .xmas-twinkle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 170px;
+      background:
+        radial-gradient(circle at 6% 24%, rgba(255, 228, 138, 0.62) 0, rgba(255, 228, 138, 0) 64px),
+        radial-gradient(circle at 18% 14%, rgba(255, 241, 184, 0.5) 0, rgba(255, 241, 184, 0) 56px),
+        radial-gradient(circle at 31% 18%, rgba(255, 214, 102, 0.42) 0, rgba(255, 214, 102, 0) 48px),
+        radial-gradient(circle at 69% 18%, rgba(255, 214, 102, 0.42) 0, rgba(255, 214, 102, 0) 48px),
+        radial-gradient(circle at 82% 16%, rgba(255, 232, 152, 0.54) 0, rgba(255, 232, 152, 0) 58px),
+        radial-gradient(circle at 94% 26%, rgba(255, 224, 130, 0.62) 0, rgba(255, 224, 130, 0) 66px);
+      animation: xmasTwinkle 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes xmasTwinkle {
+      0% { opacity: 0.42; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.015); }
+    }
+    .xmas-sparkles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(3px 3px at 5% 18%, rgba(255, 235, 160, 0.92) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 14% 44%, rgba(255, 244, 196, 0.85) 40%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 26% 12%, rgba(255, 224, 128, 0.88) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 74% 14%, rgba(255, 244, 196, 0.88) 40%, transparent 100%),
+        radial-gradient(3px 3px at 87% 36%, rgba(255, 235, 160, 0.9) 40%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 95% 22%, rgba(255, 220, 120, 0.92) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 4% 84%, rgba(255, 235, 160, 0.78) 40%, transparent 100%),
+        radial-gradient(3px 3px at 96% 78%, rgba(255, 235, 160, 0.82) 40%, transparent 100%);
+      animation: xmasSparkle 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes xmasSparkle {
+      0% { opacity: 0.25; }
+      100% { opacity: 0.95; }
+    }
+    .xmas-snow {
+      position: absolute;
+      inset: -120px 0 0 0;
+      background-image:
+        radial-gradient(4px 4px at 8% 12%, rgba(255,255,255,0.88) 50%, transparent 100%),
+        radial-gradient(3px 3px at 18% 36%, rgba(255,255,255,0.75) 50%, transparent 100%),
+        radial-gradient(5px 5px at 29% 18%, rgba(255,255,255,0.82) 50%, transparent 100%),
+        radial-gradient(3px 3px at 41% 52%, rgba(255,255,255,0.68) 50%, transparent 100%),
+        radial-gradient(4px 4px at 54% 24%, rgba(255,255,255,0.84) 50%, transparent 100%),
+        radial-gradient(3px 3px at 66% 42%, rgba(255,255,255,0.72) 50%, transparent 100%),
+        radial-gradient(5px 5px at 79% 16%, rgba(255,255,255,0.85) 50%, transparent 100%),
+        radial-gradient(3px 3px at 91% 34%, rgba(255,255,255,0.76) 50%, transparent 100%),
+        radial-gradient(4px 4px at 14% 74%, rgba(255,255,255,0.7) 50%, transparent 100%),
+        radial-gradient(4px 4px at 36% 82%, rgba(255,255,255,0.74) 50%, transparent 100%),
+        radial-gradient(5px 5px at 61% 76%, rgba(255,255,255,0.78) 50%, transparent 100%),
+        radial-gradient(3px 3px at 84% 68%, rgba(255,255,255,0.72) 50%, transparent 100%);
+      background-size: 640px 420px;
+      animation: xmasSnowFall 18s linear infinite;
+      opacity: 0.78;
+    }
+    .xmas-snow.layer-back {
+      background-size: 920px 560px;
+      animation-duration: 28s;
+      animation-delay: -9s;
+      opacity: 0.45;
+    }
+    @keyframes xmasSnowFall {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(34px, 210px, 0); }
+      100% { transform: translate3d(-14px, 420px, 0); }
+    }
+    /* === 冬至限定主題（湯圓團圓夜）：滿版底色 + 滿月暖暈 + 燈籠微光 + 湯圓熱氣嫋嫋 + 金粉星芒 === */
+    html.theme-dongzhi, body.theme-dongzhi {
+      background-color: #21102a;
+    }
+    .stage.theme-dongzhi {
+      box-shadow: 0 24px 90px rgba(42, 16, 56, 0.78), inset 0 0 0 10px rgba(244, 198, 108, 0.34);
+    }
+    .stage.theme-dongzhi .notice-card {
+      border-color: #f4c66c;
+      background: linear-gradient(180deg, rgba(58, 22, 62, 0.92) 0%, rgba(34, 14, 42, 0.95) 100%);
+      box-shadow: 0 10px 28px rgba(18, 6, 26, 0.58), inset 0 0 22px rgba(244, 198, 108, 0.14);
+      animation: dongzhiGoldGlow 4.4s ease-in-out infinite alternate;
+    }
+    @keyframes dongzhiGoldGlow {
+      0% { box-shadow: 0 10px 28px rgba(18, 6, 26, 0.58), inset 0 0 18px rgba(244, 198, 108, 0.12); }
+      100% { box-shadow: 0 10px 34px rgba(248, 208, 118, 0.3), inset 0 0 28px rgba(254, 232, 158, 0.24); }
+    }
+    .stage.theme-dongzhi .today-pill {
+      background: #4b1d4e;
+      color: #fff3c4;
+    }
+    body.theme-dongzhi .theme-badge {
+      border-color: #f4c66c;
+      background: linear-gradient(180deg, rgba(66, 24, 68, 0.96) 0%, rgba(36, 14, 44, 0.98) 100%);
+      color: #fff6d2;
+    }
+    body.theme-dongzhi .top-hud-bar {
+      background: rgba(34, 14, 44, 0.9);
+      border-color: rgba(244, 198, 108, 0.58);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(244, 198, 108, 0.12);
+    }
+    body.theme-dongzhi .dual-marquee {
+      background: rgba(28, 11, 36, 0.94);
+      border-top-color: rgba(244, 198, 108, 0.54);
+    }
+    body.theme-dongzhi .guard-lamp {
+      background: rgba(30, 12, 38, 0.95);
+      border-color: rgba(244, 198, 108, 0.6);
+    }
+    .dongzhi-effects {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 25;
+      display: none;
+    }
+    .stage.theme-dongzhi .dongzhi-effects {
+      display: block;
+    }
+    .dongzhi-moon-glow {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      width: 980px;
+      height: 360px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 42%, rgba(255, 224, 142, 0.42) 0%, rgba(255, 200, 106, 0.16) 42%, rgba(255, 200, 106, 0) 76%);
+      animation: dongzhiMoonPulse 5.6s ease-in-out infinite alternate;
+    }
+    @keyframes dongzhiMoonPulse {
+      0% { opacity: 0.45; transform: translateX(-50%) scale(0.98); }
+      100% { opacity: 0.92; transform: translateX(-50%) scale(1.03); }
+    }
+    .dongzhi-lantern-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 185px;
+      background:
+        radial-gradient(circle at 7% 28%, rgba(255, 190, 96, 0.58) 0, rgba(255, 190, 96, 0) 72px),
+        radial-gradient(circle at 19% 18%, rgba(255, 214, 128, 0.44) 0, rgba(255, 214, 128, 0) 58px),
+        radial-gradient(circle at 81% 18%, rgba(255, 214, 128, 0.44) 0, rgba(255, 214, 128, 0) 58px),
+        radial-gradient(circle at 93% 28%, rgba(255, 190, 96, 0.58) 0, rgba(255, 190, 96, 0) 72px);
+      animation: xmasTwinkle 3.8s ease-in-out infinite alternate;
+    }
+    .dongzhi-sparkles {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(3px 3px at 6% 22%, rgba(255, 234, 162, 0.88) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 14% 46%, rgba(255, 240, 192, 0.78) 40%, transparent 100%),
+        radial-gradient(3px 3px at 26% 14%, rgba(255, 224, 134, 0.85) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 74% 14%, rgba(255, 240, 192, 0.84) 40%, transparent 100%),
+        radial-gradient(3px 3px at 87% 38%, rgba(255, 234, 162, 0.86) 40%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 94% 22%, rgba(255, 220, 122, 0.9) 40%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 5% 82%, rgba(255, 230, 152, 0.72) 40%, transparent 100%),
+        radial-gradient(3px 3px at 95% 80%, rgba(255, 230, 152, 0.76) 40%, transparent 100%);
+      animation: xmasSparkle 3.2s ease-in-out infinite alternate;
+    }
+    .dongzhi-steam {
+      position: absolute;
+      bottom: 8px;
+      width: 150px;
+      height: 220px;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 50% 72%, rgba(255, 246, 232, 0.42) 0%, rgba(255, 246, 232, 0.14) 46%, rgba(255, 246, 232, 0) 72%);
+      filter: blur(10px);
+      opacity: 0;
+      animation: dongzhiSteamRise 5.6s ease-in-out infinite;
+    }
+    .dongzhi-steam.left-a  { left: 26px;  animation-delay: 0s; }
+    .dongzhi-steam.left-b  { left: 68px;  animation-delay: 2.8s; width: 120px; height: 190px; }
+    .dongzhi-steam.right-a { right: 26px; animation-delay: 1.4s; }
+    .dongzhi-steam.right-b { right: 68px; animation-delay: 4.2s; width: 120px; height: 190px; }
+    @keyframes dongzhiSteamRise {
+      0%   { opacity: 0;    transform: translate3d(0, 18px, 0) scaleX(0.82); }
+      28%  { opacity: 0.62; transform: translate3d(-10px, -28px, 0) scaleX(1.0); }
+      65%  { opacity: 0.36; transform: translate3d(12px, -88px, 0) scaleX(1.18); }
+      100% { opacity: 0;    transform: translate3d(-6px, -148px, 0) scaleX(1.32); }
+    }
+    /* === 冬至專用 2720x1530 幾何覆蓋層（2+8 翻牌框、7 組彩種徽章、縮放球號與公告卡） === */
+    .dz-overlay {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+      z-index: 9;
+    }
+    .stage.layout-dongzhi .dz-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dz-jp-frame {
+      background: linear-gradient(180deg, #2d0f22 0%, #1d0916 100%);
+      border: 3px solid rgba(244, 198, 108, 0.72);
+      border-radius: 14px;
+      box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.75);
+      z-index: 8;
+    }
+    .dz-yi {
+      color: #ffe8a3;
+      font-size: 36px;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      z-index: 11;
+    }
+    .dz-jp-tag {
+      border-radius: 999px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      z-index: 11;
+    }
+    .dz-game-tag {
+      border-radius: 16px;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(60, 12, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      width: 190px;
+      height: 82px;
+      z-index: 11;
+    }
+    .dz-jp-tag.power,    .dz-game-tag.power    { background: linear-gradient(135deg, #1b8e3e 0%, #0e5f29 100%); }
+    .dz-jp-tag.lotto,    .dz-game-tag.lotto    { background: linear-gradient(135deg, #2268bf 0%, #0f3f7d 100%); }
+    .dz-game-tag.star3                          { background: linear-gradient(135deg, #db2f27 0%, #961410 100%); }
+    .dz-game-tag.star4                          { background: linear-gradient(135deg, #c93497 0%, #861862 100%); }
+    .dz-game-tag.daily539                       { background: linear-gradient(135deg, #ee7a1d 0%, #bc4b07 100%); font-size: 33px; }
+    .stage.layout-dongzhi .jp-digit {
+      background: linear-gradient(180deg, #471834 0%, #2a0d1f 49%, #1c0814 51%, #381228 100%);
+      border: 1.5px solid rgba(244, 198, 108, 0.55);
+      border-radius: 7px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+      color: #fff6d2;
+      font-weight: 800;
+      z-index: 11;
+    }
+    .stage.layout-dongzhi .card-header {
+      white-space: nowrap;
+      padding: 0 24px;
+      letter-spacing: 0;
+    }
+    .stage.layout-dongzhi .draw-status-pill { width: 10px; height: 10px; flex: 0 0 10px; }
+    .stage.layout-dongzhi .card-balls.tight {
+      gap: 5px;
+      padding: 0 2px;
+    }
+    .stage.layout-dongzhi .card-balls.spread {
+      padding: 0 16px;
+    }
+    .stage.layout-dongzhi .token-ball {
+      width: 96px;
+      height: 96px;
+      flex: 0 0 96px;
+    }
+    .stage.layout-dongzhi .token-ball svg {
+      width: 96px;
+      height: 96px;
+    }
+    .stage.layout-dongzhi .token-ball span {
+      font-size: 48px;
+    }
+    .stage.layout-dongzhi #b-star3 .token-ball,
+    .stage.layout-dongzhi #b-star4 .token-ball {
+      width: 102px;
+      height: 102px;
+      flex: 0 0 102px;
+    }
+    .stage.layout-dongzhi #b-star3 .token-ball svg,
+    .stage.layout-dongzhi #b-star4 .token-ball svg {
+      width: 102px;
+      height: 102px;
+    }
+    .stage.layout-dongzhi #b-star3 .token-ball span,
+    .stage.layout-dongzhi #b-star4 .token-ball span {
+      font-size: 51px;
+    }
+    .stage.layout-dongzhi #b-daily539 .token-ball {
+      width: 100px;
+      height: 100px;
+      flex: 0 0 100px;
+    }
+    .stage.layout-dongzhi #b-daily539 .token-ball svg {
+      width: 100px;
+      height: 100px;
+    }
+    .stage.layout-dongzhi #b-daily539 .token-ball span {
+      font-size: 50px;
+    }
+    .stage.layout-dongzhi .notice-head {
+      height: 58px;
+      padding: 0 20px;
+      font-size: 26px;
+    }
+    .stage.layout-dongzhi .today-badges { gap: 6px; }
+    .stage.layout-dongzhi .today-pill {
+      padding: 5px 10px;
+      font-size: 18px;
+    }
+    .stage.layout-dongzhi .notice-body {
+      padding: 14px 24px;
+      font-size: 28px;
+      line-height: 1.4;
+    }
+    .stage.layout-dongzhi .notice-conflict-note {
+      font-size: 18px;
+      margin-top: 6px;
+    }
+    .stage.layout-dongzhi .marquee-slide {
+      padding: 0 24px;
+      letter-spacing: 0.02em;
     }
     .theme-badge {
-      position: absolute;
-      bottom: 16px;
-      right: 28px;
-      z-index: 30;
-      padding: 6px 18px;
-      border-radius: 999px;
-      border: 2px solid #f7d67e;
-      background: linear-gradient(180deg, rgba(130, 12, 18, 0.92) 0%, rgba(82, 6, 10, 0.94) 100%);
-      color: #fff2be;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
       display: none;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid #f7d67e;
+      background: linear-gradient(180deg, rgba(130, 12, 18, 0.94) 0%, rgba(82, 6, 10, 0.96) 100%);
+      color: #fff2be;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
       pointer-events: none;
     }
-    .theme-badge.show { display: inline-flex; align-items: center; gap: 8px; }
+    .theme-badge.show { display: inline-flex; }
+    .offline-banner {
+      position: fixed;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 125;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(120, 53, 15, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    .offline-banner.show { display: inline-flex; }
     .preview-pill {
       position: fixed;
       top: 14px;
@@ -674,82 +1485,82 @@
     .ram-game-tag.star4   { background: linear-gradient(135deg, #c93497 0%, #861862 100%); }
     .ram-game-tag.daily539{ background: linear-gradient(135deg, #ee7a1d 0%, #bc4b07 100%); font-size: 38px; }
 
-    /* === P1: 頂部焦點帶「高額頭獎倒數」 === */
-    .jp-focus-strip {
-      position: fixed;
-      top: 10px;
+    /* === 第二畫面專屬：放大版開獎資訊列（頭獎焦點 + 5 彩種輪播，僅於第二畫面顯示） === */
+    .top-hud-bar {
+      position: absolute;
+      top: clamp(10px, 1.4vh, 18px);
       left: 50%;
       transform: translateX(-50%);
-      z-index: 130;
+      z-index: 40;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      padding: 6px 18px;
+      gap: clamp(12px, 1.2vw, 20px);
+      height: clamp(50px, 5.8vh, 66px);
+      padding: 0 clamp(16px, 1.6vw, 26px);
       border-radius: 999px;
-      background: rgba(44, 2, 4, 0.88);
-      border: 1.5px solid rgba(245, 207, 115, 0.45);
-      color: #fef3c7;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      background: rgba(34, 3, 6, 0.88);
+      border: 2px solid rgba(245, 207, 115, 0.58);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(10px);
+      max-width: 96vw;
+      white-space: nowrap;
     }
-    .jp-focus-strip.is-high {
-      border: 2px solid #ffd86b;
-      box-shadow: 0 0 22px rgba(250, 204, 21, 0.72), inset 0 0 12px rgba(254, 240, 138, 0.28);
+    .jp-focus-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #fef3c7;
+      font-size: clamp(15px, 1.85vh, 21px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .jp-focus-strip.is-high .jp-focus-badge {
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.72);
       animation: goldPulse 2.4s ease-in-out infinite;
     }
     @keyframes goldPulse {
-      0%, 100% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.58), inset 0 0 10px rgba(254, 240, 138, 0.2); }
-      50% { box-shadow: 0 0 28px rgba(253, 224, 71, 0.92), inset 0 0 16px rgba(254, 240, 138, 0.38); }
+      0%, 100% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.52); }
+      50% { box-shadow: 0 0 18px rgba(253, 224, 71, 0.92); }
     }
     .jp-focus-badge {
-      padding: 2px 10px;
+      padding: 4px 14px;
       border-radius: 999px;
       background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%);
       color: #3f1303;
-      font-size: 12px;
+      font-size: clamp(13px, 1.5vh, 17px);
       font-weight: 900;
     }
     .jp-focus-strip:not(.is-high) .jp-focus-badge {
       background: rgba(255, 255, 255, 0.16);
       color: #fde68a;
     }
+    .hud-divider {
+      width: 1.5px;
+      height: clamp(24px, 3vh, 34px);
+      background: rgba(245, 207, 115, 0.45);
+      flex: 0 0 1.5px;
+    }
 
     /* === P1: 三彩種自動輪播焦點條（大樂透 / 威力彩 / 今彩539） === */
     .carousel-widget {
-      position: fixed;
-      top: 52px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 128;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 14px;
-      padding: 6px 16px;
-      border-radius: 16px;
-      background: rgba(34, 3, 6, 0.9);
-      border: 1px solid rgba(245, 207, 115, 0.5);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      gap: 10px;
       color: #fff6d2;
-      backdrop-filter: blur(8px);
-      max-width: 96vw;
     }
     .carousel-widget.hidden { display: none; }
     .carousel-tabs {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .carousel-tab {
-      border: 1px solid rgba(245, 207, 115, 0.35);
+      border: 1.5px solid rgba(245, 207, 115, 0.38);
       background: rgba(255, 255, 255, 0.08);
       color: #fde68a;
       border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12px;
+      padding: 4px 12px;
+      font-size: clamp(13px, 1.5vh, 17px);
       font-weight: 800;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -762,13 +1573,12 @@
     .carousel-body {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       transition: opacity 0.45s ease;
-      min-width: 310px;
     }
     .carousel-body.fading { opacity: 0; }
     .carousel-meta {
-      font-size: 12px;
+      font-size: clamp(14px, 1.7vh, 19px);
       color: #fde68a;
       font-weight: 700;
       white-space: nowrap;
@@ -776,23 +1586,25 @@
     .carousel-balls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: clamp(5px, 0.45vw, 8px);
     }
     .c-ball {
-      width: 26px;
-      height: 26px;
+      width: clamp(30px, 3.6vh, 42px);
+      height: clamp(30px, 3.6vh, 42px);
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: clamp(15px, 1.85vh, 21px);
       font-weight: 900;
       color: #fff;
       font-variant-numeric: tabular-nums;
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.38), 0 3px 6px rgba(0, 0, 0, 0.48);
     }
     .c-ball.lotto { background: radial-gradient(circle at 35% 28%, #69b0f8, #114084); }
     .c-ball.power { background: radial-gradient(circle at 35% 28%, #76d86f, #136423); }
+    .c-ball.star3 { background: radial-gradient(circle at 35% 28%, #f2746a, #8b0d0d); }
+    .c-ball.star4 { background: radial-gradient(circle at 35% 28%, #ff9ae6, #9c166f); }
     .c-ball.daily539 { background: radial-gradient(circle at 35% 28%, #ffb868, #c44d07); }
     .c-ball.special {
       border: 1.5px solid #fde047;
@@ -800,65 +1612,72 @@
     }
     .c-ball.special.hidden { display: none; }
 
-    /* === P1: 底部雙軌跑馬燈（店家訊息 + 合規標語） === */
+    /* === P1: 隱藏舊版靜態單行免責聲明，避免與底部跑馬燈重疊 === */
+    .disclaimer-bar { display: none !important; }
+
+    /* === P1: 底部單排纖細跑馬燈（店家訊息 + 法定合規標語合併一排，不遮擋卡片底邊） === */
     .dual-marquee {
       position: fixed;
       left: 0;
-      right: 170px;
+      right: 0;
       bottom: 0;
+      height: 28px;
+      padding-right: 92px;
       z-index: 90;
       display: flex;
-      flex-direction: column;
-      background: rgba(34, 2, 4, 0.88);
-      border-top: 1px solid rgba(245, 207, 115, 0.42);
+      align-items: center;
+      background: rgba(28, 2, 4, 0.94);
+      border-top: 1px solid rgba(245, 207, 115, 0.45);
       pointer-events: none;
       overflow: hidden;
     }
     .dm-track {
-      height: 24px;
-      line-height: 24px;
+      width: 100%;
+      height: 28px;
+      line-height: 28px;
       white-space: nowrap;
       overflow: hidden;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.04em;
-    }
-    .dm-track.promo { color: #fef08a; }
-    .dm-track.compliance {
-      height: 20px;
-      line-height: 20px;
-      font-size: 12px;
-      color: rgba(255, 236, 186, 0.88);
-      background: rgba(0, 0, 0, 0.25);
+      color: #fef08a;
     }
     .dm-scroll {
       display: inline-block;
       padding-left: 100%;
-      animation: dmScroll 26s linear infinite;
+      animation: dmScroll 34s linear infinite;
     }
-    .dm-track.compliance .dm-scroll { animation-duration: 32s; }
     @keyframes dmScroll {
       0% { transform: translateX(0); }
       100% { transform: translateX(-100%); }
     }
 
-    /* === P1: 右下角 Stale Data Guard 狀態燈 === */
-    .guard-lamp {
+    /* === P1: 右下角膠囊群組（節日主題徽章 + Stale Data Guard 狀態燈，不重疊跑馬燈） === */
+    body.has-theme-badge .dual-marquee {
+      padding-right: 224px;
+    }
+    .bottom-right-pills {
       position: fixed;
-      right: 12px;
-      bottom: 8px;
+      right: 10px;
+      bottom: 3px;
       z-index: 150;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
+      gap: 6px;
+    }
+    .guard-lamp {
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
       border-radius: 999px;
       background: rgba(22, 4, 6, 0.92);
-      border: 1.5px solid rgba(245, 207, 115, 0.45);
+      border: 1px solid rgba(245, 207, 115, 0.45);
       color: #fef3c7;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
       cursor: help;
     }
     .guard-dot {
@@ -1056,8 +1875,65 @@
       <div class="ram-overlay ram-game-tag star4"    style="left:1426px; top:996px;">4星彩</div>
       <div class="ram-overlay ram-game-tag daily539" style="left:212px;  top:1256px;">今彩539</div>
 
-      <!-- 節日主題徽章 -->
-      <div class="theme-badge" id="theme-badge"></div>
+      <!-- 平日經典版限定微光特效（僅在 .stage.theme-classic 啟用） -->
+      <div class="classic-effects" aria-hidden="true">
+        <div class="classic-glow"></div>
+        <div class="classic-sparkles"></div>
+      </div>
+
+      <!-- 過年／新春限定燈籠金粉特效（僅在 .stage.theme-ram_cny / theme-ram_spring 啟用） -->
+      <div class="festive-effects" aria-hidden="true">
+        <div class="festive-lantern-glow"></div>
+        <div class="festive-sparkles"></div>
+        <div class="festive-gold-dust"></div>
+      </div>
+
+      <!-- 新春期間專屬動效（晨光金芒 + 桃花瓣飄落 + 金邊流光，僅在 .stage.theme-ram_spring 啟用） -->
+      <div class="spring-effects" aria-hidden="true">
+        <div class="spring-sunbeams"></div>
+        <div class="spring-border-shimmer"></div>
+        <span class="spring-petal p1"></span>
+        <span class="spring-petal p2"></span>
+        <span class="spring-petal p3"></span>
+        <span class="spring-petal p4"></span>
+        <span class="spring-petal p5"></span>
+        <span class="spring-petal p6"></span>
+        <span class="spring-petal p7"></span>
+        <span class="spring-petal p8"></span>
+        <span class="spring-petal p9"></span>
+        <span class="spring-petal p10"></span>
+      </div>
+      <!-- 新春滿版主題專用標籤（2+8「億」字與官方彩種圖示） -->
+      <div class="rs-overlay rs-yi" style="left:538px; top:312px; width:56px; height:132px;">億</div>
+      <div class="rs-overlay rs-yi" style="left:1796px; top:312px; width:56px; height:132px;">億</div>
+      <div class="rs-overlay rs-jp-logo" style="left:128px; top:318px; width:182px; height:120px;"><img src="logo_power.png?v=2026.12.23-r06" alt="威力彩" /></div>
+      <div class="rs-overlay rs-jp-logo" style="left:1388px; top:318px; width:182px; height:120px;"><img src="logo_lotto.png?v=2026.12.23-r06" alt="大樂透" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:146px;  top:643px;"><img src="logo_power.png?v=2026.12.23-r06" alt="威力彩" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:1404px; top:643px;"><img src="logo_lotto.png?v=2026.12.23-r06" alt="大樂透" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:146px;  top:961px;"><img src="logo_star3.png?v=2026.12.23-r06" alt="3星彩" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:1404px; top:961px;"><img src="logo_star4.png?v=2026.12.23-r06" alt="4星彩" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:146px;  top:1277px;"><img src="logo_daily539.png?v=2026.12.23-r06" alt="今彩539" /></div>
+
+      <!-- 聖誕節主題限定特效（僅在 .stage.theme-christmas 啟用） -->
+      <div class="xmas-effects" aria-hidden="true">
+        <div class="xmas-twinkle"></div>
+        <div class="xmas-sparkles"></div>
+        <div class="xmas-snow layer-back"></div>
+        <div class="xmas-snow"></div>
+      </div>
+
+      <!-- 冬至限定主題特效（僅在 .stage.theme-dongzhi 啟用；外框與官方徽章已烘入 bg_dongzhi_locked.jpg） -->
+      <div class="dz-overlay dz-yi" style="left:705px; top:423px; width:40px; height:112px;">億</div>
+      <div class="dz-overlay dz-yi" style="left:1850px; top:423px; width:40px; height:112px;">億</div>
+      <div class="dongzhi-effects" aria-hidden="true">
+        <div class="dongzhi-moon-glow"></div>
+        <div class="dongzhi-lantern-glow"></div>
+        <div class="dongzhi-sparkles"></div>
+        <div class="dongzhi-steam left-a"></div>
+        <div class="dongzhi-steam left-b"></div>
+        <div class="dongzhi-steam right-a"></div>
+        <div class="dongzhi-steam right-b"></div>
+      </div>
 
       <!-- 上方文字跑馬燈（上下翻頁滾動） -->
       <div class="marquee-box hidden" id="marquee-box">
@@ -1108,7 +1984,10 @@
   <section class="second-desktop" id="second-desktop" aria-label="第二桌面輪播">
     <iframe class="sd-iframe" id="sd-iframe" title="第二桌面自訂網頁" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
     <div class="sd-poster-wrap" id="sd-poster-wrap">
-      <img class="sd-poster-img" id="sd-poster-img" alt="宣傳海報" />
+      <div class="sd-poster-bg" id="sd-poster-bg" aria-hidden="true"></div>
+      <img class="sd-poster-img" id="sd-poster-img-a" alt="宣傳海報" />
+      <img class="sd-poster-img" id="sd-poster-img-b" alt="宣傳海報" />
+      <div class="sd-poster-dots" id="sd-poster-dots" aria-hidden="true"></div>
     </div>
     <div class="sd-promo" id="sd-promo">
       <div class="sd-promo-top">
@@ -1133,6 +2012,31 @@
         <div class="sd-games-badges" id="sd-games-badges"></div>
       </div>
     </div>
+    <!-- 第二畫面專屬放大版開獎資訊列（頭獎追蹤 + 5 彩種輪播） -->
+    <div class="top-hud-bar" id="top-hud-bar">
+      <div class="jp-focus-strip" id="jp-focus-strip" role="status" aria-live="polite">
+        <span class="jp-focus-badge" id="jp-focus-badge">頭獎追蹤</span>
+        <span id="jp-focus-text">正在讀取頭獎金額...</span>
+      </div>
+      <span class="hud-divider" aria-hidden="true"></span>
+      <div class="carousel-widget" id="carousel-widget" aria-label="最新一期開獎輪播">
+        <div class="carousel-tabs" id="carousel-tabs">
+          <button type="button" class="carousel-tab active" data-game="lotto">大樂透</button>
+          <button type="button" class="carousel-tab" data-game="power">威力彩</button>
+          <button type="button" class="carousel-tab" data-game="star3">3星彩</button>
+          <button type="button" class="carousel-tab" data-game="star4">4星彩</button>
+          <button type="button" class="carousel-tab" data-game="daily539">今彩539</button>
+        </div>
+        <div class="carousel-body" id="carousel-body">
+          <span class="carousel-meta" id="carousel-meta">載入中...</span>
+          <div class="carousel-balls" id="carousel-balls"></div>
+        </div>
+      </div>
+    </div>
+    <div class="sd-countdown-wrap" id="sd-countdown-wrap" aria-live="off">
+      <div class="sd-countdown-pill" id="sd-countdown-label">準備返回開獎看板...</div>
+      <div class="sd-countdown-track"><div class="sd-countdown-bar" id="sd-countdown-bar"></div></div>
+    </div>
   </section>
   </div>
   <div class="sd-indicator" id="sd-indicator"></div>
@@ -1149,37 +2053,23 @@
     </div>
   </div>
 
-  <!-- P1: 頂部焦點帶「高額頭獎倒數」 -->
-  <div class="jp-focus-strip" id="jp-focus-strip" role="status" aria-live="polite">
-    <span class="jp-focus-badge" id="jp-focus-badge">頭獎追蹤</span>
-    <span id="jp-focus-text">正在讀取頭獎金額...</span>
-  </div>
 
-  <!-- P1: 三彩種自動輪播焦點條 -->
-  <div class="carousel-widget" id="carousel-widget" aria-label="熱門彩種輪播">
-    <div class="carousel-tabs" id="carousel-tabs">
-      <button type="button" class="carousel-tab active" data-game="lotto">大樂透</button>
-      <button type="button" class="carousel-tab" data-game="power">威力彩</button>
-      <button type="button" class="carousel-tab" data-game="daily539">今彩539</button>
-    </div>
-    <div class="carousel-body" id="carousel-body">
-      <span class="carousel-meta" id="carousel-meta">載入中...</span>
-      <div class="carousel-balls" id="carousel-balls"></div>
-    </div>
-  </div>
 
-  <!-- P1: 底部雙軌跑馬燈（店家賀喜/促銷 + 法定合規標語） -->
+  <!-- P1: 底部單排跑馬燈（店家賀喜/促銷 + 法定合規標語合併一排） -->
   <div class="dual-marquee" id="dual-marquee">
-    <div class="dm-track promo"><span class="dm-scroll" id="dm-promo-text">歡迎光臨台灣彩券投注站，祝您中大獎！</span></div>
-    <div class="dm-track compliance"><span class="dm-scroll" id="dm-compliance-text">未滿18歲不得購買或兌領彩券｜敬請量力而為</span></div>
+    <div class="dm-track"><span class="dm-scroll" id="dm-single-text">歡迎光臨台灣彩券投注站，祝您中大獎！　◆　未滿18歲不得購買或兌領彩券｜敬請量力而為</span></div>
   </div>
 
-  <!-- P1: 右下角 Stale Data Guard 狀態燈 -->
-  <div class="guard-lamp ok" id="guard-lamp" title="資料來源狀態正常">
-    <span class="guard-dot" id="guard-dot"></span>
-    <span id="guard-text">正常</span>
+  <!-- P1: 右下角膠囊群組（節日主題徽章 + Stale Data Guard 狀態燈） -->
+  <div class="bottom-right-pills">
+    <div class="theme-badge" id="theme-badge"></div>
+    <div class="guard-lamp ok" id="guard-lamp" title="資料來源狀態正常">
+      <span class="guard-dot" id="guard-dot"></span>
+      <span id="guard-text">正常</span>
+    </div>
   </div>
 
+  <div class="offline-banner" id="offline-banner" role="status" aria-live="polite"></div>
   <div class="preview-pill" id="preview-pill"></div>
 
   <div class="toolbar-zone">
@@ -1262,6 +2152,72 @@
           daily539: { left: 440,  top: 1242, width: 850, height: 118 }
         },
         notice: { left: 1386, top: 1156, width: 1164, height: 224 }
+      },
+      dongzhi: {
+        w: 2720,
+        h: 1530,
+        marquee: { left: 785, top: 100, width: 1150, height: 148 },
+        marqueeMaxFont: 42,
+        marqueeDefaultFont: 40,
+        jpTop: 423,
+        jpHeight: 112,
+        jpFont: 52,
+        jpBillionFont: 52,
+        jpSlots: {
+          powerBillions: [ [586, 53], [644, 53] ],
+          powerTail:     [ [753, 53], [811, 53], [869, 53], [927, 53], [985, 53], [1043, 53], [1101, 53], [1159, 53] ],
+          lottoBillions: [ [1731, 53], [1789, 53] ],
+          lottoTail:     [ [1898, 53], [1956, 53], [2014, 53], [2072, 53], [2130, 53], [2188, 53], [2246, 53], [2304, 53] ]
+        },
+        headerFont: 23,
+        headers: {
+          power:    { left: 506,  top: 666,  width: 589, height: 60 },
+          lotto:    { left: 1624, top: 666,  width: 589, height: 60 },
+          star3:    { left: 506,  top: 946,  width: 589, height: 60 },
+          star4:    { left: 1624, top: 946,  width: 589, height: 60 },
+          daily539: { left: 506,  top: 1224, width: 589, height: 60 }
+        },
+        balls: {
+          power:    { left: 544,  top: 744,  width: 710, height: 128 },
+          lotto:    { left: 1662, top: 744,  width: 710, height: 128 },
+          star3:    { left: 544,  top: 1023, width: 710, height: 128 },
+          star4:    { left: 1662, top: 1023, width: 710, height: 128 },
+          daily539: { left: 544,  top: 1301, width: 710, height: 128 }
+        },
+        notice: { left: 1427, top: 1218, width: 855, height: 237 }
+      },
+      ram_spring: {
+        w: 2688,
+        h: 1512,
+        marquee: { left: 220, top: 80, width: 2248, height: 146 },
+        marqueeMaxFont: 68,
+        marqueeDefaultFont: 56,
+        jpTop: 312,
+        jpHeight: 132,
+        jpFont: 76,
+        jpBillionFont: 76,
+        jpSlots: {
+          powerBillions: [ [370, 80], [454, 80] ],
+          powerTail:     [ [598, 80], [682, 80], [766, 80], [850, 80], [934, 80], [1018, 80], [1102, 80], [1186, 80] ],
+          lottoBillions: [ [1628, 80], [1712, 80] ],
+          lottoTail:     [ [1856, 80], [1940, 80], [2024, 80], [2108, 80], [2192, 80], [2276, 80], [2360, 80], [2444, 80] ]
+        },
+        headerFont: 36,
+        headers: {
+          power:    { left: 200,  top: 524,  width: 1028, height: 68 },
+          lotto:    { left: 1458, top: 524,  width: 1028, height: 68 },
+          star3:    { left: 200,  top: 842,  width: 1028, height: 68 },
+          star4:    { left: 1458, top: 842,  width: 1028, height: 68 },
+          daily539: { left: 200,  top: 1160, width: 1028, height: 66 }
+        },
+        balls: {
+          power:    { left: 346,  top: 598,  width: 944, height: 202 },
+          lotto:    { left: 1604, top: 598,  width: 944, height: 202 },
+          star3:    { left: 346,  top: 916,  width: 944, height: 202 },
+          star4:    { left: 1604, top: 916,  width: 944, height: 202 },
+          daily539: { left: 346,  top: 1232, width: 944, height: 202 }
+        },
+        notice: { left: 1368, top: 1164, width: 1208, height: 268 }
       }
     };
 
@@ -1338,21 +2294,35 @@
         id: "classic",
         label: "平日經典版",
         badge: "",
-        bgCandidates: ["bg.png?v=2026.12.22-r02"]
+        bgCandidates: ["bg.png?v=2026.12.23-r06"]
       },
       ram_cny: {
         id: "ram_cny",
         label: "過年期間（金羊獻瑞・賀歲）",
         badge: "金羊獻瑞 · 賀歲版",
         layout: "classic",
-        bgCandidates: ["bg_ram_cny_locked.png?v=2026.12.22-r02", "bg.png?v=2026.12.22-r02"]
+        bgCandidates: ["bg_ram_cny_locked.png?v=2026.12.23-r06", "bg.png?v=2026.12.23-r06"]
       },
       ram_spring: {
         id: "ram_spring",
         label: "新春期間（金羊獻瑞・開春）",
         badge: "金羊獻瑞 · 新春迎財",
+        layout: "ram_spring",
+        bgCandidates: ["bg_ram_spring_locked.jpg?v=2026.12.23-r06", "bg_ram_cny_locked.png?v=2026.12.23-r06", "bg.png?v=2026.12.23-r06"]
+      },
+      christmas: {
+        id: "christmas",
+        label: "聖誕節限定（松綠雪夜）",
+        badge: "聖誕快樂 · 暖心開獎",
         layout: "classic",
-        bgCandidates: ["bg_ram_spring_locked.png?v=2026.12.22-r02", "bg_ram_cny_locked.png?v=2026.12.22-r02", "bg.png?v=2026.12.22-r02"]
+        bgCandidates: ["bg_christmas_locked.jpg?v=2026.12.23-r06", "bg.png?v=2026.12.23-r06"]
+      },
+      dongzhi: {
+        id: "dongzhi",
+        label: "冬至限定（湯圓團圓夜）",
+        badge: "冬至團圓 · 暖心開獎",
+        layout: "dongzhi",
+        bgCandidates: ["bg_dongzhi_locked.jpg?v=2026.12.23-r06", "bg.png?v=2026.12.23-r06"]
       }
     };
     const themeBgResolved = {};
@@ -1472,16 +2442,24 @@
       const stage = document.getElementById("stage");
       const badge = document.getElementById("theme-badge");
       const meta = THEMES[themeId] || THEMES.classic;
-      Object.keys(THEMES).forEach(function(k) { stage.classList.remove("theme-" + k); });
+      Object.keys(THEMES).forEach(function(k) {
+        stage.classList.remove("theme-" + k);
+        document.documentElement.classList.remove("theme-" + k);
+        document.body.classList.remove("theme-" + k);
+      });
       stage.classList.add("theme-" + meta.id);
+      document.documentElement.classList.add("theme-" + meta.id);
+      document.body.classList.add("theme-" + meta.id);
       applyLayout(meta.id);
 
       if (badge) {
         if (meta.badge) {
           badge.textContent = meta.badge;
           badge.classList.add("show");
+          document.body.classList.add("has-theme-badge");
         } else {
           badge.classList.remove("show");
+          document.body.classList.remove("has-theme-badge");
         }
       }
 
@@ -1490,11 +2468,11 @@
         return;
       }
 
-      const candidates = meta.bgCandidates || ["bg.png?v=2026.12.22-r02"];
+      const candidates = meta.bgCandidates || ["bg.png?v=2026.12.23-r06"];
       const tryNext = function(i) {
         if (i >= candidates.length) {
-          themeBgResolved[meta.id] = "bg.png?v=2026.12.22-r02";
-          stage.style.backgroundImage = 'url("bg.png?v=2026.12.22-r02")';
+          themeBgResolved[meta.id] = "bg.png?v=2026.12.23-r06";
+          stage.style.backgroundImage = 'url("bg.png?v=2026.12.23-r06")';
           return;
         }
         const img = new Image();
@@ -1866,6 +2844,32 @@
       }
     }
 
+    let INITIAL_APP_VERSION = "";
+    let consecutiveFetchFailures = 0;
+    let kioskConfig = { daily_reload_enabled: true, daily_reload_time: "03:30", offline_banner_threshold: 3 };
+    function updateOfflineBanner(show, lastUpdated) {
+      const el = document.getElementById("offline-banner");
+      if (!el) return;
+      if (!show) { el.classList.remove("show"); return; }
+      const stamp = lastUpdated && lastUpdated.indexOf("T") > 0 ? lastUpdated.slice(0, 16).replace("T", " ") : "尚無成功紀錄";
+      el.textContent = "連線中斷，目前顯示暫存資料（最後更新：" + stamp + "）";
+      el.classList.add("show");
+    }
+    function checkDailySilentReload() {
+      if (!kioskConfig || kioskConfig.daily_reload_enabled === false) return;
+      const tw = getTaipeiNow();
+      const nowMin = tw.getHours() * 60 + tw.getMinutes();
+      if (isInTimeWindow(nowMin, "20:25", "22:35")) return;
+      const targetMin = parseHmToMin(kioskConfig.daily_reload_time || "03:30", -1);
+      if (targetMin < 0 || Math.abs(nowMin - targetMin) > 2) return;
+      const todayKey = getTaipeiTodayStr();
+      try {
+        if (localStorage.getItem("lottery_last_daily_reload") === todayKey) return;
+        localStorage.setItem("lottery_last_daily_reload", todayKey);
+      } catch (e) {}
+      window.location.reload();
+    }
+
     async function refreshAll() {
       try {
         const ts = Date.now();
@@ -1880,14 +2884,30 @@
         const config = (rCfg && rCfg.ok) ? await rCfg.json() : {};
         const rulesData = (rRules && rRules.ok) ? await rRules.json() : null;
         const themesData = (rThemes && rThemes.ok) ? await rThemes.json() : null;
+        if (rulesData && rulesData.version) {
+          const remoteVer = String(rulesData.version).trim();
+          if (!INITIAL_APP_VERSION) {
+            INITIAL_APP_VERSION = remoteVer;
+          } else if (remoteVer && remoteVer !== INITIAL_APP_VERSION) {
+            window.location.reload();
+            return;
+          }
+        }
         applyExternalDefinitions(rulesData, themesData);
+        if (config && config.kiosk) kioskConfig = Object.assign({}, kioskConfig, config.kiosk);
+        consecutiveFetchFailures = 0;
+        updateOfflineBanner(false);
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ lottery, config })); } catch (e) {}
         renderBoard(lottery, config, "官方同步正常");
       } catch (err) {
+        consecutiveFetchFailures += 1;
         let cached = null;
         try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
         if (cached && cached.lottery) {
           renderBoard(cached.lottery, cached.config || {}, "離線快取備援");
+          if (consecutiveFetchFailures >= Math.max(1, Number(kioskConfig.offline_banner_threshold) || 3)) {
+            updateOfflineBanner(true, cached.lottery.updated_at || "");
+          }
         } else {
           const pill = document.getElementById("status-pill");
           if (pill) {
@@ -1942,8 +2962,9 @@
         enabled: true,
         mode: "auto",
         board_duration_sec: 600,
-        stay_duration_sec: 30,
-        poster_interval_sec: 10,
+        stay_duration_sec: 48,
+        poster_interval_sec: 8,
+        auto_full_cycle: true,
         pause_start: "20:30",
         pause_end: "22:10",
         iframe_url: "",
@@ -1959,10 +2980,14 @@
     let spManualSecond = false;
     let spStateChangedAt = Date.now();
     let spPosters = [];
+    let spPostersVer = "";
     let spPosterIdx = 0;
+    let spPosterLayer = "a";
+    let spCurrentPosterShown = -1;
     let spLastPosterAt = 0;
     let spLastPostersFetchAt = 0;
     let spCurrentIframeUrl = "";
+    let spCountdownTimer = null;
 
     function parseHmToMin(hm, fallback) {
       const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
@@ -2022,8 +3047,100 @@
         const r = await fetch("/api/posters?t=" + nowMs, { cache: "no-store" });
         if (!r.ok) return;
         const data = await r.json();
-        if (data && Array.isArray(data.posters)) spPosters = data.posters;
+        if (data && Array.isArray(data.posters)) {
+          spPosters = data.posters;
+          spPostersVer = data.updated_at || "";
+          // Preload posters once so transitions never flash
+          spPosters.forEach(function(u) {
+            const im = new Image();
+            im.src = spPostersVer ? (u + "?v=" + encodeURIComponent(spPostersVer)) : u;
+          });
+        }
       } catch (e) {}
+    }
+    function getEffectiveStayMs() {
+      const sd = spConfig.second_desktop || {};
+      const pInt = Math.max(4, Number(sd.poster_interval_sec) || 8);
+      if (sd.auto_full_cycle && resolveSecondDesktopMode() === "posters" && spPosters.length) {
+        return Math.max(10, spPosters.length * pInt) * 1000;
+      }
+      return Math.max(10, Number(sd.stay_duration_sec) || 48) * 1000;
+    }
+    function renderPosterDots(activeIdx) {
+      const dotsEl = document.getElementById("sd-poster-dots");
+      if (!dotsEl) return;
+      if (spPosters.length <= 1) {
+        dotsEl.style.display = "none";
+        return;
+      }
+      dotsEl.style.display = "flex";
+      dotsEl.innerHTML = spPosters.map(function(_, i) {
+        return '<span class="sd-poster-dot' + (i === activeIdx ? " active" : "") + '"></span>';
+      }).join("");
+    }
+    function showPosterSlide(idx) {
+      const bgEl = document.getElementById("sd-poster-bg");
+      const imgA = document.getElementById("sd-poster-img-a");
+      const imgB = document.getElementById("sd-poster-img-b");
+      if (!imgA || !imgB || !spPosters.length) return;
+      const safeIdx = ((idx % spPosters.length) + spPosters.length) % spPosters.length;
+      const rawUrl = spPosters[safeIdx];
+      const url = spPostersVer ? (rawUrl + "?v=" + encodeURIComponent(spPostersVer)) : rawUrl;
+      const nextLayer = spPosterLayer === "a" ? imgB : imgA;
+      const curLayer = spPosterLayer === "a" ? imgA : imgB;
+      nextLayer.onload = function() {
+        nextLayer.classList.add("active");
+        curLayer.classList.remove("active");
+        if (bgEl) bgEl.style.backgroundImage = 'url("' + url + '")';
+      };
+      nextLayer.src = url;
+      if (nextLayer.complete) {
+        nextLayer.classList.add("active");
+        curLayer.classList.remove("active");
+        if (bgEl) bgEl.style.backgroundImage = 'url("' + url + '")';
+      }
+      spPosterLayer = spPosterLayer === "a" ? "b" : "a";
+      spCurrentPosterShown = safeIdx;
+      renderPosterDots(safeIdx);
+    }
+    function startCountdownBar() {
+      const bar = document.getElementById("sd-countdown-bar");
+      const lbl = document.getElementById("sd-countdown-label");
+      if (spCountdownTimer) { clearInterval(spCountdownTimer); spCountdownTimer = null; }
+      if (!bar || !lbl) return;
+      if (spManualSecond) {
+        bar.style.transition = "none";
+        bar.style.transform = "scaleX(1)";
+        lbl.textContent = spPosters.length && resolveSecondDesktopMode() === "posters"
+          ? ("手動預覽模式 · " + ((spCurrentPosterShown >= 0 ? spCurrentPosterShown : 0) + 1) + " / " + spPosters.length + "（點擊下方返回主看板）")
+          : "手動預覽模式（點擊下方返回主看板）";
+        spCountdownTimer = setInterval(function() {
+          if (!spInSecond || !spManualSecond) { clearInterval(spCountdownTimer); spCountdownTimer = null; return; }
+          if (spPosters.length && resolveSecondDesktopMode() === "posters") {
+            lbl.textContent = "手動預覽模式 · " + ((spCurrentPosterShown >= 0 ? spCurrentPosterShown : 0) + 1) + " / " + spPosters.length + "（點擊下方返回主看板）";
+          }
+        }, 1000);
+        return;
+      }
+      const stayMs = getEffectiveStayMs();
+      bar.style.transition = "none";
+      bar.style.transform = "scaleX(1)";
+      void bar.offsetWidth;
+      bar.style.transition = "transform " + (stayMs / 1000).toFixed(2) + "s linear";
+      bar.style.transform = "scaleX(0)";
+      const updateLbl = function() {
+        const elapsed = Date.now() - spStateChangedAt;
+        const remainSec = Math.max(0, Math.ceil((stayMs - elapsed) / 1000));
+        const suffix = (spPosters.length && resolveSecondDesktopMode() === "posters")
+          ? (" · " + ((spCurrentPosterShown >= 0 ? spCurrentPosterShown : 0) + 1) + " / " + spPosters.length)
+          : "";
+        lbl.textContent = remainSec + " 秒後返回開獎看板" + suffix;
+      };
+      updateLbl();
+      spCountdownTimer = setInterval(function() {
+        if (!spInSecond || spManualSecond) { clearInterval(spCountdownTimer); spCountdownTimer = null; return; }
+        updateLbl();
+      }, 1000);
     }
     function formatJackpotText(jp) {
       if (!jp) return "-";
@@ -2079,7 +3196,6 @@
     function renderSecondDesktopContent() {
       const iframeEl = document.getElementById("sd-iframe");
       const posterWrap = document.getElementById("sd-poster-wrap");
-      const posterImg = document.getElementById("sd-poster-img");
       const promoEl = document.getElementById("sd-promo");
       if (!iframeEl || !posterWrap || !promoEl) return;
       const sd = spConfig.second_desktop || {};
@@ -2093,12 +3209,12 @@
           spCurrentIframeUrl = url;
           iframeEl.src = url;
         }
-      } else if (activeMode === "posters" && posterImg && spPosters.length) {
-        const pInt = Math.max(4, Number(sd.poster_interval_sec) || 10) * 1000;
+      } else if (activeMode === "posters" && spPosters.length) {
+        const pInt = Math.max(4, Number(sd.poster_interval_sec) || 8) * 1000;
         const nowMs = Date.now();
         if (!spLastPosterAt || (nowMs - spLastPosterAt) >= pInt) {
           spLastPosterAt = nowMs;
-          posterImg.src = spPosters[spPosterIdx % spPosters.length] + "?t=" + nowMs;
+          showPosterSlide(spPosterIdx % spPosters.length);
           spPosterIdx += 1;
         }
       } else {
@@ -2122,7 +3238,17 @@
           ind.classList.remove("show");
         }
       }
-      if (spInSecond) renderSecondDesktopContent();
+      if (spInSecond) {
+        if (spConfig.second_desktop && spConfig.second_desktop.auto_full_cycle && !spManualSecond) {
+          spPosterIdx = 0;
+          spLastPosterAt = 0;
+        }
+        renderSecondDesktopContent();
+        startCountdownBar();
+      } else if (spCountdownTimer) {
+        clearInterval(spCountdownTimer);
+        spCountdownTimer = null;
+      }
     }
     function toggleSecondDesktopPreview() {
       setSecondDesktopVisible(!spInSecond, !spInSecond);
@@ -2130,6 +3256,7 @@
     function screenProtectTick() {
       const nowMs = Date.now();
       applyPixelShift(nowMs);
+      checkDailySilentReload();
       if (!spLastDimCheckAt || (nowMs - spLastDimCheckAt) >= 30000) {
         spLastDimCheckAt = nowMs;
         applyOffPeakDimming();
@@ -2146,7 +3273,7 @@
         return;
       }
       const boardMs = Math.max(60, Number(sd.board_duration_sec) || 600) * 1000;
-      const stayMs = Math.max(10, Number(sd.stay_duration_sec) || 30) * 1000;
+      const stayMs = getEffectiveStayMs();
       const elapsed = nowMs - spStateChangedAt;
       if (!spInSecond && elapsed >= boardMs) {
         setSecondDesktopVisible(true, false);
@@ -2157,11 +3284,11 @@
     function initScreenProtection() {
       fetchPostersIfNeeded(Date.now());
       screenProtectTick();
-      setInterval(screenProtectTick, 5000);
+      setInterval(screenProtectTick, 1000);
     }
 
     // === P1: 頂部焦點帶、三彩種自動輪播、底部雙軌跑馬燈、Stale Data Guard 狀態燈 ===
-    let p1CarouselGames = ["lotto", "power", "daily539"];
+    let p1CarouselGames = ["lotto", "power", "star3", "star4", "daily539"];
     let p1CarouselIdx = 0;
     let p1CarouselTimer = null;
     let p1CarouselIntervalSec = 8;
@@ -2214,7 +3341,7 @@
 
       const d = (p1LatestMerged && p1LatestMerged.draws) || {};
       const rec = d[gameKey] || {};
-      const labels = { lotto: "大樂透", power: "威力彩", daily539: "今彩539" };
+      const labels = { lotto: "大樂透", power: "威力彩", star3: "3星彩", star4: "4星彩", daily539: "今彩539" };
       const period = rec.period ? ("第" + rec.period + "期") : "尚無期別";
       const dateStr = rec.date || "";
       metaEl.textContent = (labels[gameKey] || gameKey) + " · " + period + (dateStr ? (" (" + dateStr.slice(5) + ")") : "");
@@ -2225,7 +3352,7 @@
       }).join("");
 
       // 今彩539 自動隱藏特別號
-      if (gameKey !== "daily539" && rec.special) {
+      if (gameKey !== "daily539" && gameKey !== "star3" && gameKey !== "star4" && rec.special) {
         html += "<span class=\"c-ball special\" title=\"特別號\">" + rec.special + "</span>";
       }
       ballsEl.innerHTML = html;
@@ -2259,7 +3386,8 @@
       const enabled = cCfg.enabled !== false && !p1CarouselHiddenByUser;
       if (w) w.classList.toggle("hidden", !enabled);
 
-      const newGames = Array.isArray(cCfg.games) && cCfg.games.length ? cCfg.games : ["lotto", "power", "daily539"];
+      const newGames = Array.isArray(cCfg.games) && cCfg.games.length ? cCfg.games.slice() : ["lotto", "power", "star3", "star4", "daily539"];
+      ["star3", "star4"].forEach(function(sg) { if (newGames.indexOf(sg) === -1) newGames.push(sg); });
       const newSec = Math.max(4, Number(cCfg.interval_sec) || 8);
       if (p1CarouselTimer && newSec === p1CarouselIntervalSec && JSON.stringify(newGames) === JSON.stringify(p1CarouselGames)) {
         return;
@@ -2275,27 +3403,24 @@
     }
 
     function updateDualMarquee(config) {
-      const promoEl = document.getElementById("dm-promo-text");
-      const compEl = document.getElementById("dm-compliance-text");
-      if (promoEl) {
-        const m = (config && config.marquee) || {};
-        if (m.urgent_enabled && m.urgent_text) {
-          promoEl.textContent = "【緊急公告】" + String(m.urgent_text).trim();
-        } else {
-          const items = (m.items || [])
-            .filter(function(it) { return it && it.enabled !== false && String(it.text || "").trim(); })
-            .map(function(it) { return String(it.text).trim(); });
-          promoEl.textContent = items.length ? items.join("　◆　") : "歡迎光臨台灣彩券投注站，祝您中大獎！";
-        }
+      const singleEl = document.getElementById("dm-single-text");
+      if (!singleEl) return;
+      const m = (config && config.marquee) || {};
+      let promoText = "";
+      if (m.urgent_enabled && m.urgent_text) {
+        promoText = "【緊急公告】" + String(m.urgent_text).trim();
+      } else {
+        const items = (m.items || [])
+          .filter(function(it) { return it && it.enabled !== false && String(it.text || "").trim(); })
+          .map(function(it) { return String(it.text).trim(); });
+        promoText = items.length ? items.join("　◆　") : "歡迎光臨台灣彩券投注站，祝您中大獎！";
       }
-      if (compEl) {
-        const cm = (config && config.compliance_marquee) || {};
-        const d = (config && config.disclaimer) || {};
-        const txt = (cm.enabled !== false && cm.text)
-          ? String(cm.text).trim()
-          : (String(d.text || "").trim() || "未滿18歲不得購買或兌領彩券｜敬請量力而為");
-        compEl.textContent = txt;
-      }
+      const cm = (config && config.compliance_marquee) || {};
+      const d = (config && config.disclaimer) || {};
+      const compText = (cm.enabled !== false && cm.text)
+        ? String(cm.text).trim()
+        : (String(d.text || "").trim() || "未滿18歲不得購買或兌領彩券｜敬請量力而為");
+      singleEl.textContent = compText ? (promoText + "　◆　" + compText) : promoText;
     }
 
     function updateStaleGuardLamp(lottery) {
@@ -2327,12 +3452,14 @@
       }
       if (updated) title += " · 更新時間 " + updated.slice(0, 16).replace("T", " ");
 
+      const storeTag = (window.__storeCode && state !== "ok") ? (window.__storeCode + " · ") : "";
       lamp.className = "guard-lamp " + state;
-      lamp.setAttribute("title", title);
-      txt.textContent = label;
+      lamp.setAttribute("title", (window.__storeCode ? ("[" + window.__storeCode + "] ") : "") + title);
+      txt.textContent = storeTag + label;
     }
 
     function updateP1Widgets(lottery, config, merged) {
+      window.__storeCode = String((config && config.store_code) || "").trim();
       p1LatestMerged = merged;
       updateJackpotFocusStrip(merged, config);
       renderCarouselSlide(p1CarouselGames[p1CarouselIdx] || "lotto");

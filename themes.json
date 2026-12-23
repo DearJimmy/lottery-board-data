@@ -7,7 +7,7 @@
       "badge": "",
       "layout": "classic",
       "bg_candidates": [
-        "bg.png?v=2026.12.22-r02"
+        "bg.png?v=2026.12.23-r06"
       ]
     },
     "ram_cny": {
@@ -16,19 +16,39 @@
       "badge": "金羊獻瑞 · 賀歲版",
       "layout": "classic",
       "bg_candidates": [
-        "bg_ram_cny_locked.png?v=2026.12.22-r02",
-        "bg.png?v=2026.12.22-r02"
+        "bg_ram_cny_locked.png?v=2026.12.23-r06",
+        "bg.png?v=2026.12.23-r06"
       ]
     },
     "ram_spring": {
       "id": "ram_spring",
       "label": "新春期間（金羊獻瑞・開春）",
       "badge": "金羊獻瑞 · 新春迎財",
+      "layout": "ram_spring",
+      "bg_candidates": [
+        "bg_ram_spring_locked.jpg?v=2026.12.23-r06",
+        "bg_ram_cny_locked.png?v=2026.12.23-r06",
+        "bg.png?v=2026.12.23-r06"
+      ]
+    },
+    "christmas": {
+      "id": "christmas",
+      "label": "聖誕節限定（松綠雪夜）",
+      "badge": "聖誕快樂 · 暖心開獎",
       "layout": "classic",
       "bg_candidates": [
-        "bg_ram_spring_locked.png?v=2026.12.22-r02",
-        "bg_ram_cny_locked.png?v=2026.12.22-r02",
-        "bg.png?v=2026.12.22-r02"
+        "bg_christmas_locked.jpg?v=2026.12.23-r06",
+        "bg.png?v=2026.12.23-r06"
+      ]
+    },
+    "dongzhi": {
+      "id": "dongzhi",
+      "label": "冬至限定（湯圓團圓夜）",
+      "badge": "冬至團圓 · 暖心開獎",
+      "layout": "dongzhi",
+      "bg_candidates": [
+        "bg_dongzhi_locked.jpg?v=2026.12.23-r06",
+        "bg.png?v=2026.12.23-r06"
       ]
     }
   },
@@ -385,6 +405,360 @@
         "top": 1156,
         "width": 1164,
         "height": 224
+      }
+    },
+    "dongzhi": {
+      "w": 2720,
+      "h": 1530,
+      "marquee": {
+        "left": 785,
+        "top": 100,
+        "width": 1150,
+        "height": 148
+      },
+      "marquee_max_font": 42,
+      "marquee_default_font": 40,
+      "jp_top": 423,
+      "jp_height": 112,
+      "jp_font": 52,
+      "jp_billion_font": 52,
+      "jp_slots": {
+        "powerBillions": [
+          [
+            586,
+            53
+          ],
+          [
+            644,
+            53
+          ]
+        ],
+        "powerTail": [
+          [
+            753,
+            53
+          ],
+          [
+            811,
+            53
+          ],
+          [
+            869,
+            53
+          ],
+          [
+            927,
+            53
+          ],
+          [
+            985,
+            53
+          ],
+          [
+            1043,
+            53
+          ],
+          [
+            1101,
+            53
+          ],
+          [
+            1159,
+            53
+          ]
+        ],
+        "lottoBillions": [
+          [
+            1731,
+            53
+          ],
+          [
+            1789,
+            53
+          ]
+        ],
+        "lottoTail": [
+          [
+            1898,
+            53
+          ],
+          [
+            1956,
+            53
+          ],
+          [
+            2014,
+            53
+          ],
+          [
+            2072,
+            53
+          ],
+          [
+            2130,
+            53
+          ],
+          [
+            2188,
+            53
+          ],
+          [
+            2246,
+            53
+          ],
+          [
+            2304,
+            53
+          ]
+        ]
+      },
+      "header_font": 23,
+      "headers": {
+        "power": {
+          "left": 506,
+          "top": 666,
+          "width": 589,
+          "height": 60
+        },
+        "lotto": {
+          "left": 1624,
+          "top": 666,
+          "width": 589,
+          "height": 60
+        },
+        "star3": {
+          "left": 506,
+          "top": 946,
+          "width": 589,
+          "height": 60
+        },
+        "star4": {
+          "left": 1624,
+          "top": 946,
+          "width": 589,
+          "height": 60
+        },
+        "daily539": {
+          "left": 506,
+          "top": 1224,
+          "width": 589,
+          "height": 60
+        }
+      },
+      "balls": {
+        "power": {
+          "left": 544,
+          "top": 744,
+          "width": 710,
+          "height": 128
+        },
+        "lotto": {
+          "left": 1662,
+          "top": 744,
+          "width": 710,
+          "height": 128
+        },
+        "star3": {
+          "left": 544,
+          "top": 1023,
+          "width": 710,
+          "height": 128
+        },
+        "star4": {
+          "left": 1662,
+          "top": 1023,
+          "width": 710,
+          "height": 128
+        },
+        "daily539": {
+          "left": 544,
+          "top": 1301,
+          "width": 710,
+          "height": 128
+        }
+      },
+      "notice": {
+        "left": 1427,
+        "top": 1218,
+        "width": 855,
+        "height": 237
+      }
+    },
+    "ram_spring": {
+      "w": 2688,
+      "h": 1512,
+      "marquee": {
+        "left": 220,
+        "top": 80,
+        "width": 2248,
+        "height": 146
+      },
+      "marquee_max_font": 68,
+      "marquee_default_font": 56,
+      "jp_top": 312,
+      "jp_height": 132,
+      "jp_font": 76,
+      "jp_billion_font": 76,
+      "jp_slots": {
+        "powerBillions": [
+          [
+            370,
+            80
+          ],
+          [
+            454,
+            80
+          ]
+        ],
+        "powerTail": [
+          [
+            598,
+            80
+          ],
+          [
+            682,
+            80
+          ],
+          [
+            766,
+            80
+          ],
+          [
+            850,
+            80
+          ],
+          [
+            934,
+            80
+          ],
+          [
+            1018,
+            80
+          ],
+          [
+            1102,
+            80
+          ],
+          [
+            1186,
+            80
+          ]
+        ],
+        "lottoBillions": [
+          [
+            1628,
+            80
+          ],
+          [
+            1712,
+            80
+          ]
+        ],
+        "lottoTail": [
+          [
+            1856,
+            80
+          ],
+          [
+            1940,
+            80
+          ],
+          [
+            2024,
+            80
+          ],
+          [
+            2108,
+            80
+          ],
+          [
+            2192,
+            80
+          ],
+          [
+            2276,
+            80
+          ],
+          [
+            2360,
+            80
+          ],
+          [
+            2444,
+            80
+          ]
+        ]
+      },
+      "header_font": 36,
+      "headers": {
+        "power": {
+          "left": 200,
+          "top": 524,
+          "width": 1028,
+          "height": 68
+        },
+        "lotto": {
+          "left": 1458,
+          "top": 524,
+          "width": 1028,
+          "height": 68
+        },
+        "star3": {
+          "left": 200,
+          "top": 842,
+          "width": 1028,
+          "height": 68
+        },
+        "star4": {
+          "left": 1458,
+          "top": 842,
+          "width": 1028,
+          "height": 68
+        },
+        "daily539": {
+          "left": 200,
+          "top": 1160,
+          "width": 1028,
+          "height": 66
+        }
+      },
+      "balls": {
+        "power": {
+          "left": 346,
+          "top": 598,
+          "width": 944,
+          "height": 202
+        },
+        "lotto": {
+          "left": 1604,
+          "top": 598,
+          "width": 944,
+          "height": 202
+        },
+        "star3": {
+          "left": 346,
+          "top": 916,
+          "width": 944,
+          "height": 202
+        },
+        "star4": {
+          "left": 1604,
+          "top": 916,
+          "width": 944,
+          "height": 202
+        },
+        "daily539": {
+          "left": 346,
+          "top": 1232,
+          "width": 944,
+          "height": 202
+        }
+      },
+      "notice": {
+        "left": 1368,
+        "top": 1164,
+        "width": 1208,
+        "height": 268
       }
     }
   }
