@@ -966,9 +966,10 @@
           <span>門市名稱（選填）</span>
           <input type="text" id="cfg-store-name" placeholder="例：林口總店" style="width:200px;" />
         </div>
-        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-enabled" /> 啟用背景自動檢查更新</label>
-        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-auto-apply" /> 有新版時自動熱更新</label>
+        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-enabled" onchange="onAutoUpdateToggle('enabled')" /> 啟用背景自動檢查更新（<span id="upd-interval-label">每 1 小時</span>）</label>
+        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-auto-apply" onchange="onAutoUpdateToggle('auto_apply')" /> 有新版時自動熱更新</label>
       </div>
+      <div class="sub" style="margin-top:-4px;margin-bottom:10px;">說明：勾選後需按右上角「儲存變更並套用」才生效；不會在勾選當下立即更新。「有新版時自動熱更新」需搭配「啟用背景自動檢查更新」，背景套用完成後需重新整理頁面（或待每日自動重載）才會顯示新畫面。</div>
       <div class="row" style="margin-bottom:0;">
         <div class="field" style="flex:1;min-width:240px;">
           <span>遠端更新清單網址（version.json URL）</span>
@@ -1450,6 +1451,19 @@
         }
         if (rbBtn) rbBtn.disabled = !d.can_rollback;
       } catch (e) {}
+    }
+    function onAutoUpdateToggle(which) {
+      const en = document.getElementById("upd-enabled");
+      const aa = document.getElementById("upd-auto-apply");
+      if (!en || !aa) return;
+      if (which === "auto_apply" && aa.checked && !en.checked) {
+        en.checked = true;
+        showToast("已自動勾選「啟用背景自動檢查更新」，請按右上角「儲存變更並套用」生效");
+      } else if (which === "enabled" && !en.checked && aa.checked) {
+        aa.checked = false;
+        showToast("已一併取消「有新版時自動熱更新」（需先啟用背景檢查才會自動套用）");
+      }
+      setDirty(true);
     }
     function openSystemSettings() {
       const det = document.getElementById("section-system-settings");
@@ -2278,6 +2292,13 @@
       const au = state.config.auto_update || {};
       setChk("upd-enabled", Boolean(au.enabled));
       setChk("upd-auto-apply", Boolean(au.auto_apply));
+      const ivEl = document.getElementById("upd-interval-label");
+      if (ivEl) {
+        const sec = Math.max(300, Number(au.check_interval_sec || 3600) || 3600);
+        ivEl.textContent = sec >= 3600 && sec % 3600 === 0
+          ? ("每 " + (sec / 3600) + " 小時")
+          : ("每 " + Math.round(sec / 60) + " 分鐘");
+      }
       setVal("upd-manifest-url", au.manifest_url || "");
       if (au.manifest_url) saveManifestUrlToHistory(au.manifest_url); else renderManifestUrlDatalist("");
       setVal("upd-channel", au.channel === "canary" ? "canary" : "stable");
