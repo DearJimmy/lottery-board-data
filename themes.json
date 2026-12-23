@@ -7,7 +7,7 @@
       "badge": "",
       "layout": "classic",
       "bg_candidates": [
-        "bg.png?v=2026.12.23-r16"
+        "bg.png?v=2026.12.23-r17"
       ]
     },
     "ram_cny": {
@@ -16,8 +16,8 @@
       "badge": "金羊獻瑞 · 賀歲版",
       "layout": "classic",
       "bg_candidates": [
-        "bg_ram_cny_locked.png?v=2026.12.23-r16",
-        "bg.png?v=2026.12.23-r16"
+        "bg_ram_cny_locked.png?v=2026.12.23-r17",
+        "bg.png?v=2026.12.23-r17"
       ]
     },
     "ram_spring": {
@@ -26,9 +26,9 @@
       "badge": "金羊獻瑞 · 新春迎財",
       "layout": "ram_spring",
       "bg_candidates": [
-        "bg_ram_spring_locked.jpg?v=2026.12.23-r16",
-        "bg_ram_cny_locked.png?v=2026.12.23-r16",
-        "bg.png?v=2026.12.23-r16"
+        "bg_ram_spring_locked.jpg?v=2026.12.23-r17",
+        "bg_ram_cny_locked.png?v=2026.12.23-r17",
+        "bg.png?v=2026.12.23-r17"
       ]
     },
     "christmas": {
@@ -37,8 +37,8 @@
       "badge": "聖誕快樂 · 暖心開獎",
       "layout": "classic",
       "bg_candidates": [
-        "bg_christmas_locked.jpg?v=2026.12.23-r16",
-        "bg.png?v=2026.12.23-r16"
+        "bg_christmas_locked.jpg?v=2026.12.23-r17",
+        "bg.png?v=2026.12.23-r17"
       ]
     },
     "dongzhi": {
@@ -47,8 +47,8 @@
       "badge": "冬至團圓 · 暖心開獎",
       "layout": "dongzhi",
       "bg_candidates": [
-        "bg_dongzhi_locked.jpg?v=2026.12.23-r16",
-        "bg.png?v=2026.12.23-r16"
+        "bg_dongzhi_locked.jpg?v=2026.12.23-r17",
+        "bg.png?v=2026.12.23-r17"
       ]
     }
   },
