@@ -3,14 +3,14 @@
 // - JSON 資料、API 與 HTML（/, *.html, *.json, /api/*）：Network-First（刷新頁面即載入新版，斷網回退快取）
 // - 帶版號 ?v= 的底圖與靜態圖檔（PNG / JPG / WEBP / SVG）：Cache-First
 
-const CACHE_STATIC = "lottery-static-v2026-12-23-r07";
-const CACHE_DATA = "lottery-data-v2026-12-23-r07";
+const CACHE_STATIC = "lottery-static-v2026-12-23-r08";
+const CACHE_DATA = "lottery-data-v2026-12-23-r08";
 
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/bg.png?v=2026.12.23-r07"
+  "/bg.png?v=2026.12.23-r08"
 ];
 
 self.addEventListener("install", (event) => {

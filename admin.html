@@ -493,6 +493,27 @@
   </header>
 
   <main>
+    <!-- 0a. 本機服務離線即時橫幅 -->
+    <section id="offline-server-banner" role="alert" style="display:none;background:rgba(155,28,28,0.92);border:1px solid rgba(255,190,190,0.65);border-radius:12px;padding:12px 16px;margin-bottom:14px;color:#fff;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:800;font-size:calc(14px * var(--fs-scale));">無法連線本機服務（server.py）</div>
+        <div style="font-size:calc(12.5px * var(--fs-scale));opacity:0.92;margin-top:2px;">請確認看板電腦上的啟動視窗（Start_Mac / start_win）未被關閉，或檢查網路連線。系統恢復連線後會自動消除此提示。</div>
+      </div>
+      <button type="button" class="btn sm secondary" onclick="checkServerHealth(true)">立即重試連線</button>
+    </section>
+
+    <!-- 0b. 有新版可更新常駐橫幅（背景自動偵測） -->
+    <section id="update-available-banner" aria-live="polite" style="display:none;background:rgba(180,115,10,0.28);border:1px solid rgba(245,207,115,0.65);border-radius:12px;padding:12px 16px;margin-bottom:14px;color:#fff;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:800;font-size:calc(14px * var(--fs-scale));color:var(--gold);" id="upd-banner-title">發現新版本可更新</div>
+        <div style="font-size:calc(12.5px * var(--fs-scale));opacity:0.92;margin-top:2px;" id="upd-banner-desc">可一鍵執行安全熱更新（更新前會自動備份舊版，不覆蓋設定與海報）。</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn sm" onclick="applyRemoteUpdate()">立即一鍵更新</button>
+        <button type="button" class="btn sm secondary" onclick="dismissUpdateBanner()">稍後提醒</button>
+      </div>
+    </section>
+
     <!-- 0. 頂部醒目同步狀態燈號卡 -->
     <section class="sync-banner" id="sync-banner" aria-live="polite">
       <div class="sync-banner-left">
@@ -885,6 +906,16 @@
             <button type="button" class="btn sm" style="margin-top:18px;" onclick="changePinQuick()">確認更改</button>
             <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="togglePinChangeRow(false)">取消</button>
           </div>
+          <details style="margin-top:12px;background:rgba(0,0,0,0.18);border:1px solid rgba(245,207,115,0.22);border-radius:10px;padding:8px 12px;">
+            <summary style="cursor:pointer;font-size:calc(13px * var(--fs-scale));font-weight:700;color:var(--gold);">忘記 PIN 碼怎麼辦？（僅限本機操作）</summary>
+            <ol style="margin:8px 0 4px 18px;padding:0;font-size:calc(12.5px * var(--fs-scale));line-height:1.65;color:var(--text);">
+              <li>請直接操作<strong>執行看板的那台電腦</strong>（為防誤操作，遠端網頁無法繞過 PIN）。</li>
+              <li>打開看板資料夾中的 <code>config.json</code>（可使用記事本或文字編輯器）。</li>
+              <li>找到 <code>"admin_pin": "..."</code>，將引號內容清空改為 <code>"admin_pin": ""</code> 後存檔。</li>
+              <li>重新整理本頁面，即可重新設定新的 PIN 碼（不影響其他設定與海報）。</li>
+            </ol>
+            <div class="sub" style="margin-top:4px;">安全建議：若門市電腦位於共用 Wi-Fi，請避免使用 <code>1234</code> 或門市電話等易猜密碼。</div>
+          </details>
         </div>
       </div>
     </section>
@@ -1238,6 +1269,11 @@
         });
         const out = await r.json();
         if (!out.ok) { showToast(out.error || "檢查更新失敗", true); return; }
+        if (out.update_available) {
+          showUpdateBanner(out, true);
+        } else {
+          dismissUpdateBanner();
+        }
         let msg = out.update_available
           ? ("發現新版 " + out.remote_version + "（" + (out.changed_files || []).length + " 檔）")
           : "目前已是最新版本";
@@ -1265,6 +1301,7 @@
         });
         const out = await r.json();
         if (!r.ok || !out.ok) { showToast(out.error || "熱更新失敗", true); return; }
+        dismissUpdateBanner();
         showToast(out.message || "熱更新完成！");
         await refreshUpdateStatus();
         if (out.reload_required && window.confirm("熱更新已完成，是否立即重新載入後台頁面以套用新版介面？")) {
@@ -2116,16 +2153,91 @@
             throw new Error("檔案格式不符，請選擇先前匯出的 config.json 備份檔");
           }
           const keepHasPin = state.config._has_pin;
+          const prevStoreCode = state.config.store_code || "";
+          const prevStoreName = state.config.store_name || "";
+          const prevManifestUrl = (state.config.auto_update && state.config.auto_update.manifest_url) || "";
+          const keepIdentity = window.confirm(
+            "即將匯入設定檔「" + file.name + "」。\n\n" +
+            "是否保留本店目前的「門市代號、門市名稱與 PIN 碼設定」？\n" +
+            "・按「確定」：保留本店識別，僅套用看板內容與排程（推薦跨分店複製）\n" +
+            "・按「取消」：連同門市代號與名稱一併覆蓋為備份檔內容（PIN 仍保留）"
+          );
           state.config = ensureConfigDefaults(parsed);
           state.config._has_pin = keepHasPin;
+          if (keepIdentity) {
+            state.config.store_code = prevStoreCode;
+            state.config.store_name = prevStoreName;
+          }
+          if (prevManifestUrl && (!state.config.auto_update || !state.config.auto_update.manifest_url)) {
+            state.config.auto_update = Object.assign({}, state.config.auto_update || {}, { manifest_url: prevManifestUrl });
+          }
           applyStateToUI({ lottery: state.lottery, config: state.config, log_tail: document.getElementById("log-box").textContent.split("\n") });
           setDirty(true);
-          showToast("已匯入備份內容！請確認後按「儲存變更並套用」寫入系統");
+          showToast(keepIdentity
+            ? "已匯入備份內容（已保留本店代號、名稱與 PIN）！請確認後按「儲存變更並套用」"
+            : "已匯入完整備份內容（仍保留目前 PIN）！請確認後按「儲存變更並套用」"
+          );
         } catch (err) {
           showToast("匯入失敗：" + err.message, true);
         }
       };
       reader.readAsText(file, "utf-8");
+    }
+
+    let updateBannerDismissed = false;
+    function showUpdateBanner(out, force) {
+      if ((!force && updateBannerDismissed) || !out || !out.update_available) return;
+      if (force) updateBannerDismissed = false;
+      const el = document.getElementById("update-available-banner");
+      const t = document.getElementById("upd-banner-title");
+      const d = document.getElementById("upd-banner-desc");
+      if (!el) return;
+      const n = (out.changed_files || []).length;
+      if (t) t.textContent = "發現新版本 " + (out.remote_version || "") + " 可更新";
+      if (d) d.textContent = "目前有 " + n + " 個檔案待更新。點擊右側即可一鍵安全熱更新（更新前會自動備份舊版，不覆蓋設定與海報）。";
+      el.style.display = "flex";
+    }
+    function dismissUpdateBanner() {
+      updateBannerDismissed = true;
+      const el = document.getElementById("update-available-banner");
+      if (el) el.style.display = "none";
+    }
+    async function silentCheckRemoteUpdate() {
+      const url = ((state.config && state.config.auto_update && state.config.auto_update.manifest_url) || "").trim();
+      if (!url) return;
+      try {
+        const r = await fetch("/api/update/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ manifest_url: url })
+        });
+        if (!r.ok) return;
+        const out = await r.json();
+        if (out && out.ok && out.update_available) {
+          showUpdateBanner(out);
+        }
+      } catch (e) {}
+    }
+
+    let serverIsOffline = false;
+    function setServerOfflineUI(offline) {
+      const el = document.getElementById("offline-server-banner");
+      if (el) el.style.display = offline ? "flex" : "none";
+      if (serverIsOffline && !offline) {
+        showToast("已重新連線至本機服務");
+      }
+      serverIsOffline = offline;
+    }
+    async function checkServerHealth(manual) {
+      try {
+        const r = await fetch("/api/health?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        setServerOfflineUI(false);
+        if (manual) showToast("本機服務連線正常");
+      } catch (e) {
+        setServerOfflineUI(true);
+        if (manual) showToast("仍無法連線至本機服務，請確認 server.py 是否啟動", true);
+      }
     }
 
     async function loadState() {
@@ -2135,6 +2247,7 @@
       applyStateToUI(data);
       stateLoaded = true;
       setDirty(false);
+      setServerOfflineUI(false);
     }
 
     let hasUnsavedChanges = false;
@@ -2415,11 +2528,17 @@
           saveConfig();
         }
       });
-      loadState().catch(function(err) {
+      loadState().then(function() {
+        setTimeout(silentCheckRemoteUpdate, 800);
+      }).catch(function(err) {
+        setServerOfflineUI(true);
         document.getElementById("log-box").textContent = err.message;
         renderSyncBanner(null, true);
         showToast(err.message, true);
       });
+      window.addEventListener("offline", function() { setServerOfflineUI(true); });
+      window.addEventListener("online", function() { checkServerHealth(false); });
+      setInterval(function() { checkServerHealth(false); }, 15000);
     });
   </script>
 </body>
