@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.23-r14",
+  "version": "2026.12.23-r15",
   "default_host": "127.0.0.1",
   "default_port": 8088,
   "timezone_offset_hours": 8,
