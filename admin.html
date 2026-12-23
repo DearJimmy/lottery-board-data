@@ -570,7 +570,8 @@
       <div class="row" style="margin-bottom:0;">
         <div class="field" style="flex:1;min-width:240px;">
           <span>遠端更新清單網址（version.json URL）</span>
-          <input type="text" id="upd-manifest-url" placeholder="https://.../version.json（留空則僅使用手動更新）" />
+          <input type="text" id="upd-manifest-url" list="upd-manifest-url-list" placeholder="https://.../version.json（留空則僅使用手動更新）" />
+          <datalist id="upd-manifest-url-list"></datalist>
         </div>
         <div class="field">
           <span>更新通道</span>
@@ -1262,6 +1263,31 @@
         if (rbBtn) rbBtn.disabled = !d.can_rollback;
       } catch (e) {}
     }
+    const UPD_URL_HISTORY_KEY = "lottery_board_upd_url_history";
+    function getSavedManifestUrls() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(UPD_URL_HISTORY_KEY) || "[]");
+        return Array.isArray(arr) ? arr.filter(function(u) { return typeof u === "string" && u.trim(); }) : [];
+      } catch (e) { return []; }
+    }
+    function saveManifestUrlToHistory(url) {
+      const clean = String(url || "").trim();
+      if (!clean) return;
+      const list = getSavedManifestUrls().filter(function(u) { return u !== clean; });
+      list.unshift(clean);
+      try { localStorage.setItem(UPD_URL_HISTORY_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) {}
+      renderManifestUrlDatalist(clean);
+    }
+    function renderManifestUrlDatalist(currentUrl) {
+      const dl = document.getElementById("upd-manifest-url-list");
+      if (!dl) return;
+      const seen = new Set();
+      const items = [];
+      [String(currentUrl || "").trim()].concat(getSavedManifestUrls()).forEach(function(u) {
+        if (u && !seen.has(u)) { seen.add(u); items.push(u); }
+      });
+      dl.innerHTML = items.map(function(u) { return '<option value="' + escapeHtml(u) + '"></option>'; }).join("");
+    }
     async function checkRemoteUpdate() {
       const urlEl = document.getElementById("upd-manifest-url");
       const url = ((urlEl && urlEl.value) || "").trim();
@@ -1271,6 +1297,7 @@
         showToast("請先在「更新清單網址」欄位填入雲端 version.json 網址（填好後記得按右上角「儲存變更並套用」）", true);
         return;
       }
+      saveManifestUrlToHistory(url);
       try {
         const r = await fetch("/api/update/check", {
           method: "POST",
@@ -2020,6 +2047,7 @@
       setChk("upd-enabled", Boolean(au.enabled));
       setChk("upd-auto-apply", Boolean(au.auto_apply));
       setVal("upd-manifest-url", au.manifest_url || "");
+      if (au.manifest_url) saveManifestUrlToHistory(au.manifest_url); else renderManifestUrlDatalist("");
       setVal("upd-channel", au.channel === "canary" ? "canary" : "stable");
       const al = state.config.alerts || {};
       setChk("alert-enabled", Boolean(al.enabled));

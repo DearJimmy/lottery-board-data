@@ -2,7 +2,7 @@
   "schema_version": 1,
   "version": "2026.12.23-r10",
   "channel": "stable",
-  "generated_at": "2026-12-23T11:22:33.549292+08:00",
+  "generated_at": "2026-12-23T11:36:58.981438+08:00",
   "base_url": "",
   "files": {
     "index.html": {
@@ -10,8 +10,8 @@
       "size": 137988
     },
     "admin.html": {
-      "sha256": "b5f5d29a803878acc2551f79615f681a1f7c326b75dad6a60fa18c9afac03bc3",
-      "size": 125170
+      "sha256": "e09e4c74ad99f964aa95ce1f1301e33b075b5ab7ea9c6bd108710f82477ec8b0",
+      "size": 126616
     },
     "themes.json": {
       "sha256": "6fef9bc8b16be506c86adc29751e91446ae71ab0fea08474e6fea606aab69333",
