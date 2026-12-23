@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "version": "2026.12.23-r11",
+  "version": "2026.12.23-r12",
   "channel": "stable",
-  "generated_at": "2026-12-23T12:03:10.008202+08:00",
+  "generated_at": "2026-12-23T12:25:34.843064+08:00",
   "base_url": "",
   "files": {
     "index.html": {
-      "sha256": "16bfdff01a1a23c3e2254b355fdd9347c251920503cad92b6920d736183ecce7",
+      "sha256": "4741e569cdc91ed80842fdb40e84b13af7c6a1a7c202d9301f696793903c4e15",
       "size": 137988
     },
     "admin.html": {
-      "sha256": "7678651c55976c106b9d4c539513228af8e70d6210c775a96b65c0b4ebc951b5",
-      "size": 132667
+      "sha256": "65a88c7f3195c253faa858547e43775616f7981e2a83ba15972b74eea15181d7",
+      "size": 135099
     },
     "themes.json": {
-      "sha256": "fa8afe8f25b7b24d32cc0ddf626ea732bbb240a61497a9a9c1b8da73e333f0b5",
+      "sha256": "b8eb6b4f560156b41bee6863819c88f2724e7acbb469eae299ecc78eaa89b837",
       "size": 13828
     },
     "rules.json": {
-      "sha256": "bb4bcc5ec6e36d811af29a6a7f9bf4d26c7fe817d3dd6372dadd13e76c7d7103",
+      "sha256": "0e8640380b826c56df07cc7ff57282eb7c7a3d1882cdd6dec0529902a6693a8f",
       "size": 2199
     },
     "manifest.json": {
-      "sha256": "e2a99b93fe98d26a3e5bf0422cf671201cc431774d6274263159fabd07d1302e",
+      "sha256": "a44099103a7a507cede54a74375fc23bb8f2b88cb7f96e7a5d06b788f16d23a0",
       "size": 533
     },
     "sw.js": {
-      "sha256": "93d3f21fceb415465953084ea319977a164de2b21b0c9ee19bcb0bbd1e0b13a2",
+      "sha256": "4c4f49d72edb895574dd48e2ed46774c3a0dfbd29663d31dc87abe7e004e6c8d",
       "size": 2287
     },
     "bg.png": {

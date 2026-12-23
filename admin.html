@@ -556,6 +556,57 @@
     .sched-body.open {
       display: block;
     }
+    #admin-sidebar .nav-divider {
+      height: 1px;
+      background: rgba(245, 207, 115, 0.22);
+      margin: 6px 4px;
+    }
+    #section-system-settings {
+      margin-top: 18px;
+      padding: 0;
+      overflow: hidden;
+    }
+    #section-system-settings > summary.sys-settings-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      user-select: none;
+    }
+    #section-system-settings > summary.sys-settings-summary::-webkit-details-marker {
+      display: none;
+    }
+    #section-system-settings > summary.sys-settings-summary::after {
+      content: "展開 ▾";
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 207, 115, 0.35);
+      background: rgba(245, 207, 115, 0.1);
+    }
+    #section-system-settings[open] > summary.sys-settings-summary::after {
+      content: "收折 ▴";
+    }
+    .sys-settings-title {
+      font-size: calc(17px * var(--fs-scale));
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .sys-settings-inner {
+      padding: 14px 16px 6px;
+      border-top: 1px solid rgba(245, 207, 115, 0.2);
+    }
+    .sys-settings-inner > .card {
+      margin-bottom: 14px;
+      background: rgba(0, 0, 0, 0.18);
+    }
   </style>
 </head>
 <body data-font-size="sm">
@@ -589,16 +640,16 @@
   <nav id="admin-sidebar" aria-label="後台快速導覽">
     <div class="nav-title">快速切換</div>
     <a href="#sync-banner">總覽／同步狀態</a>
-    <a href="#section-backup">備份與診斷</a>
-    <a href="#section-store-update">熱更新與通知</a>
-    <a href="#section-dual-stage">雙階段監控</a>
     <a href="#section-themes">節日主題</a>
     <a href="#section-marquee">上方跑馬燈</a>
     <a href="#section-screen-protect">護屏與海報</a>
     <a href="#section-overrides">開獎手動改號</a>
     <a href="#section-notice">門市公告卡</a>
-    <a href="#section-security">免責與 PIN</a>
+    <div class="nav-divider"></div>
+    <a href="#section-system-settings" onclick="openSystemSettingsAndScroll(event)">系統設定</a>
   </nav>
+
+  <main>
 
   <main>
     <!-- 0a. 本機服務離線即時橫幅 -->
@@ -637,115 +688,6 @@
       </div>
     </section>
 
-    <!-- 1. 同步狀態、診斷與備份還原 -->
-    <section class="card" id="section-backup">
-      <h2>
-        <span>備份還原與診斷</span>
-        <span class="sub" id="sync-meta">載入中...</span>
-      </h2>
-      <div class="row" style="margin-bottom:6px;">
-        <button class="btn sm secondary" onclick="exportConfig()">匯出備份（config.json）</button>
-        <button class="btn sm secondary" onclick="document.getElementById('import-file').click()">匯入還原設定</button>
-        <button class="btn sm secondary" onclick="copyDiagnosticsReport()">複製診斷報告</button>
-        <button class="btn sm secondary" onclick="downloadDiagnosticsReport()">下載診斷檔</button>
-        <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="handleImportFile(event)" />
-        <span class="sub">換電腦或重裝系統時，匯入先前備份的 JSON 後按「儲存並立即套用」即可完整還原。</span>
-      </div>
-      <details class="log-details" id="log-details">
-        <summary>檢視技術紀錄（sync.log）</summary>
-        <pre class="log" id="log-box">讀取紀錄中...</pre>
-      </details>
-    </section>
-
-    <!-- 1.1 門市識別與遠端自動更新 -->
-    <section class="card" id="section-store-update">
-      <h2>
-        <span>門市識別與遠端自動更新</span>
-        <span class="sub" id="upd-status-text">尚未檢查更新</span>
-      </h2>
-      <div class="row" style="margin-bottom:10px;">
-        <div class="field">
-          <span>門市代號（顯示於異常徽章與診斷報告）</span>
-          <input type="text" id="cfg-store-code" placeholder="例：store-01" style="width:160px;" />
-        </div>
-        <div class="field">
-          <span>門市名稱（選填）</span>
-          <input type="text" id="cfg-store-name" placeholder="例：林口總店" style="width:200px;" />
-        </div>
-        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-enabled" /> 啟用背景自動檢查更新</label>
-        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-auto-apply" /> 有新版時自動熱更新</label>
-      </div>
-      <div class="row" style="margin-bottom:0;">
-        <div class="field" style="flex:1;min-width:240px;">
-          <span>遠端更新清單網址（version.json URL）</span>
-          <input type="text" id="upd-manifest-url" list="upd-manifest-url-list" placeholder="https://.../version.json（留空則僅使用手動更新）" />
-          <datalist id="upd-manifest-url-list"></datalist>
-        </div>
-        <div class="field">
-          <span>更新通道</span>
-          <select id="upd-channel" style="background:var(--input-bg);color:var(--text);border:1px solid rgba(245,207,115,0.32);border-radius:8px;padding:calc(8px * var(--fs-scale)) calc(10px * var(--fs-scale));font-size:calc(14px * var(--fs-scale));">
-            <option value="stable">正式版（stable）</option>
-            <option value="canary">測試門市（canary）</option>
-          </select>
-        </div>
-        <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="checkRemoteUpdate()">檢查更新</button>
-        <button type="button" class="btn sm" style="margin-top:18px;" onclick="applyRemoteUpdate()">立即熱更新</button>
-        <button type="button" class="btn sm secondary" style="margin-top:18px;" id="btn-upd-rollback" onclick="rollbackRemoteUpdate()">回滾上一版</button>
-      </div>
-      <div class="row" style="margin-top:12px;margin-bottom:0;border-top:1px solid rgba(245,207,115,0.2);padding-top:12px;">
-        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="alert-enabled" /> 啟用異常主動通知（Telegram / Webhook）</label>
-        <div class="field">
-          <span>連續失敗門檻（次）</span>
-          <input type="number" id="alert-threshold" min="1" max="20" style="width:92px;" />
-        </div>
-        <div class="field" style="flex:1;min-width:220px;">
-          <span>通知 Webhook 網址（選填：Slack / Discord / 自建 Relay）</span>
-          <input type="text" id="alert-webhook-url" placeholder="https://hooks.example.com/..." />
-        </div>
-        <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="testAlertWebhook()">測試通知</button>
-      </div>
-      <div class="row" style="margin-top:8px;margin-bottom:0;">
-        <div class="field" style="flex:1;min-width:220px;">
-          <span>Telegram Bot Token（原生直連，選填）</span>
-          <input type="password" id="alert-tg-token" placeholder="123456:ABC-DEF..." autocomplete="off" />
-        </div>
-        <div class="field" style="flex:1;min-width:200px;">
-          <span>Telegram Chat ID（個人或群組 ID，選填）</span>
-          <input type="text" id="alert-tg-chat-id" placeholder="例如：123456789 或 -1001234567890" />
-        </div>
-      </div>
-      <div class="sub" style="margin-top:4px;">可單獨填寫 Telegram、單獨填寫 Webhook，或兩者同時啟用；填完後可先按「測試通知」驗證，再按右上角儲存。</div>
-    </section>
-
-    <!-- 1.2 雙階段開獎來源監控（auzo.tw ＋ pilio.idv.tw → 台彩官方覆寫） -->
-    <section class="card" id="section-dual-stage">
-      <h2>
-        <span style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
-          雙階段開獎來源監控
-          <span class="badge auto" id="dual-stage-badge">讀取中...</span>
-        </span>
-        <button class="btn sm secondary" id="btn-sync-provisional" onclick="triggerProvisionalSync()">測試過渡雙輪詢（auzo＋pilio）</button>
-      </h2>
-      <div class="grid2" style="margin-bottom:10px;">
-        <div class="draw-box" style="margin-bottom:0;">
-          <div style="font-size:calc(13px * var(--fs-scale));color:var(--gold);font-weight:800;margin-bottom:6px;">資料來源優先順序</div>
-          <div class="sub" style="line-height:1.8;">
-            1. 主要過渡（Primary）：<strong style="color:var(--text);">auzo.tw</strong>（含期別、落球順序）<br/>
-            2. 次要過渡（Secondary）：<strong style="color:var(--text);">pilio.idv.tw</strong>（交叉比對、自動編碼 fallback）<br/>
-            3. 最終權威（Official）：<strong style="color:#86efac;">台彩官方 API（TLCAPIWeB）</strong>
-          </div>
-        </div>
-        <div class="draw-box" style="margin-bottom:0;">
-          <div style="font-size:calc(13px * var(--fs-scale));color:var(--gold);font-weight:800;margin-bottom:6px;">台北時間排程規則（UTC+8）</div>
-          <div class="sub" style="line-height:1.8;">
-            • <strong>20:35–20:55</strong>：過渡雙輪詢（快頻率 60 秒）<br/>
-            • <strong>20:55–22:00</strong>：未共識時降頻（180 秒）<br/>
-            • <strong>22:01 起</strong>：監測官方並無條件覆寫（含衝突 <code>?</code>）
-          </div>
-        </div>
-      </div>
-      <div class="sub" id="dual-stage-summary">正在讀取目前排程階段與過渡來源狀態...</div>
-    </section>
 
         <!-- 1.5 節日風格與排程自動切換 -->
     <section class="card" id="section-themes">
@@ -981,6 +923,124 @@
       </div>
     </section>
 
+
+    <!-- 系統設定群組（預設收折，平時不佔用門市日常操作版面） -->
+    <details class="card" id="section-system-settings">
+      <summary class="sys-settings-summary">
+        <span class="sys-settings-title">系統設定（備份／熱更新／異常通知／來源監控／PIN）</span>
+        <span class="sub sys-settings-hint">平時可維持收折，排錯或調整系統時再點開</span>
+      </summary>
+      <div class="sys-settings-inner">
+    <!-- 1. 同步狀態、診斷與備份還原 -->
+    <section class="card" id="section-backup">
+      <h2>
+        <span>備份還原與診斷</span>
+        <span class="sub" id="sync-meta">載入中...</span>
+      </h2>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="btn sm secondary" onclick="exportConfig()">匯出備份（config.json）</button>
+        <button class="btn sm secondary" onclick="document.getElementById('import-file').click()">匯入還原設定</button>
+        <button class="btn sm secondary" onclick="copyDiagnosticsReport()">複製診斷報告</button>
+        <button class="btn sm secondary" onclick="downloadDiagnosticsReport()">下載診斷檔</button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="handleImportFile(event)" />
+        <span class="sub">換電腦或重裝系統時，匯入先前備份的 JSON 後按「儲存並立即套用」即可完整還原。</span>
+      </div>
+      <details class="log-details" id="log-details">
+        <summary>檢視技術紀錄（sync.log）</summary>
+        <pre class="log" id="log-box">讀取紀錄中...</pre>
+      </details>
+    </section>
+
+    <!-- 1.1 門市識別與遠端自動更新 -->
+    <section class="card" id="section-store-update">
+      <h2>
+        <span>門市識別與遠端自動更新</span>
+        <span class="sub" id="upd-status-text">尚未檢查更新</span>
+      </h2>
+      <div class="row" style="margin-bottom:10px;">
+        <div class="field">
+          <span>門市代號（顯示於異常徽章與診斷報告）</span>
+          <input type="text" id="cfg-store-code" placeholder="例：store-01" style="width:160px;" />
+        </div>
+        <div class="field">
+          <span>門市名稱（選填）</span>
+          <input type="text" id="cfg-store-name" placeholder="例：林口總店" style="width:200px;" />
+        </div>
+        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-enabled" /> 啟用背景自動檢查更新</label>
+        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="upd-auto-apply" /> 有新版時自動熱更新</label>
+      </div>
+      <div class="row" style="margin-bottom:0;">
+        <div class="field" style="flex:1;min-width:240px;">
+          <span>遠端更新清單網址（version.json URL）</span>
+          <input type="text" id="upd-manifest-url" list="upd-manifest-url-list" placeholder="https://.../version.json（留空則僅使用手動更新）" />
+          <datalist id="upd-manifest-url-list"></datalist>
+        </div>
+        <div class="field">
+          <span>更新通道</span>
+          <select id="upd-channel" style="background:var(--input-bg);color:var(--text);border:1px solid rgba(245,207,115,0.32);border-radius:8px;padding:calc(8px * var(--fs-scale)) calc(10px * var(--fs-scale));font-size:calc(14px * var(--fs-scale));">
+            <option value="stable">正式版（stable）</option>
+            <option value="canary">測試門市（canary）</option>
+          </select>
+        </div>
+        <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="checkRemoteUpdate()">檢查更新</button>
+        <button type="button" class="btn sm" style="margin-top:18px;" onclick="applyRemoteUpdate()">立即熱更新</button>
+        <button type="button" class="btn sm secondary" style="margin-top:18px;" id="btn-upd-rollback" onclick="rollbackRemoteUpdate()">回滾上一版</button>
+      </div>
+      <div class="row" style="margin-top:12px;margin-bottom:0;border-top:1px solid rgba(245,207,115,0.2);padding-top:12px;">
+        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="alert-enabled" /> 啟用異常主動通知（Telegram / Webhook）</label>
+        <div class="field">
+          <span>連續失敗門檻（次）</span>
+          <input type="number" id="alert-threshold" min="1" max="20" style="width:92px;" />
+        </div>
+        <div class="field" style="flex:1;min-width:220px;">
+          <span>通知 Webhook 網址（選填：Slack / Discord / 自建 Relay）</span>
+          <input type="text" id="alert-webhook-url" placeholder="https://hooks.example.com/..." />
+        </div>
+        <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="testAlertWebhook()">測試通知</button>
+      </div>
+      <div class="row" style="margin-top:8px;margin-bottom:0;">
+        <div class="field" style="flex:1;min-width:220px;">
+          <span>Telegram Bot Token（原生直連，選填）</span>
+          <input type="password" id="alert-tg-token" placeholder="123456:ABC-DEF..." autocomplete="off" />
+        </div>
+        <div class="field" style="flex:1;min-width:200px;">
+          <span>Telegram Chat ID（個人或群組 ID，選填）</span>
+          <input type="text" id="alert-tg-chat-id" placeholder="例如：123456789 或 -1001234567890" />
+        </div>
+      </div>
+      <div class="sub" style="margin-top:4px;">可單獨填寫 Telegram、單獨填寫 Webhook，或兩者同時啟用；填完後可先按「測試通知」驗證，再按右上角儲存。</div>
+    </section>
+
+    <!-- 1.2 雙階段開獎來源監控（auzo.tw ＋ pilio.idv.tw → 台彩官方覆寫） -->
+    <section class="card" id="section-dual-stage">
+      <h2>
+        <span style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+          雙階段開獎來源監控
+          <span class="badge auto" id="dual-stage-badge">讀取中...</span>
+        </span>
+        <button class="btn sm secondary" id="btn-sync-provisional" onclick="triggerProvisionalSync()">測試過渡雙輪詢（auzo＋pilio）</button>
+      </h2>
+      <div class="grid2" style="margin-bottom:10px;">
+        <div class="draw-box" style="margin-bottom:0;">
+          <div style="font-size:calc(13px * var(--fs-scale));color:var(--gold);font-weight:800;margin-bottom:6px;">資料來源優先順序</div>
+          <div class="sub" style="line-height:1.8;">
+            1. 主要過渡（Primary）：<strong style="color:var(--text);">auzo.tw</strong>（含期別、落球順序）<br/>
+            2. 次要過渡（Secondary）：<strong style="color:var(--text);">pilio.idv.tw</strong>（交叉比對、自動編碼 fallback）<br/>
+            3. 最終權威（Official）：<strong style="color:#86efac;">台彩官方 API（TLCAPIWeB）</strong>
+          </div>
+        </div>
+        <div class="draw-box" style="margin-bottom:0;">
+          <div style="font-size:calc(13px * var(--fs-scale));color:var(--gold);font-weight:800;margin-bottom:6px;">台北時間排程規則（UTC+8）</div>
+          <div class="sub" style="line-height:1.8;">
+            • <strong>20:35–20:55</strong>：過渡雙輪詢（快頻率 60 秒）<br/>
+            • <strong>20:55–22:00</strong>：未共識時降頻（180 秒）<br/>
+            • <strong>22:01 起</strong>：監測官方並無條件覆寫（含衝突 <code>?</code>）
+          </div>
+        </div>
+      </div>
+      <div class="sub" id="dual-stage-summary">正在讀取目前排程階段與過渡來源狀態...</div>
+    </section>
+
     <!-- 5. 底部免責聲明 & 後台安全設定 -->
     <section class="card" id="section-security">
       <h2><span>底部免責聲明 & 後台安全設定</span></h2>
@@ -1038,6 +1098,9 @@
         </div>
       </div>
     </section>
+
+      </div>
+    </details>
   </main>
 
   <div id="poster-preview-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(10,2,4,0.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
@@ -1388,6 +1451,16 @@
         if (rbBtn) rbBtn.disabled = !d.can_rollback;
       } catch (e) {}
     }
+    function openSystemSettings() {
+      const det = document.getElementById("section-system-settings");
+      if (det) det.open = true;
+    }
+    function openSystemSettingsAndScroll(ev) {
+      if (ev) ev.preventDefault();
+      openSystemSettings();
+      const det = document.getElementById("section-system-settings");
+      if (det) det.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     const UPD_URL_HISTORY_KEY = "lottery_board_upd_url_history";
     function getSavedManifestUrls() {
       try {
@@ -1418,8 +1491,9 @@
       const url = ((urlEl && urlEl.value) || "").trim();
       const savedUrl = ((state.config.auto_update && state.config.auto_update.manifest_url) || "").trim();
       if (!url) {
+        openSystemSettings();
         if (urlEl) { urlEl.focus(); urlEl.scrollIntoView({ behavior: "smooth", block: "center" }); }
-        showToast("請先在「更新清單網址」欄位填入雲端 version.json 網址（填好後記得按右上角「儲存變更並套用」）", true);
+        showToast("已自動展開「系統設定」：請先在「更新清單網址」欄位填入雲端 version.json 網址，再按右上角「儲存變更並套用」", true);
         return;
       }
       saveManifestUrlToHistory(url);
@@ -1449,8 +1523,9 @@
       const url = ((urlEl && urlEl.value) || "").trim();
       const savedUrl = ((state.config.auto_update && state.config.auto_update.manifest_url) || "").trim();
       if (!url) {
+        openSystemSettings();
         if (urlEl) { urlEl.focus(); urlEl.scrollIntoView({ behavior: "smooth", block: "center" }); }
-        showToast("請先在「更新清單網址」欄位填入雲端 version.json 網址，再執行熱更新", true);
+        showToast("已自動展開「系統設定」：請先在「更新清單網址」欄位填入雲端 version.json 網址，再執行熱更新", true);
         return;
       }
       const unsavedHint = url !== savedUrl ? "\n（注意：目前的網址尚未儲存至設定檔，建議更新後按右上角儲存。）" : "";
