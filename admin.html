@@ -1001,11 +1001,18 @@
     });
     async function buildDiagnosticsText() {
       let d = null;
+      let u = null;
       try {
         const res = await fetch("/api/diagnostics?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) d = await res.json();
       } catch (e) {
         recordClientError("API/diagnostics", e.message || e);
+      }
+      try {
+        const ures = await fetch("/api/update/status?t=" + Date.now(), { cache: "no-store" });
+        if (ures.ok) u = await ures.json();
+      } catch (e) {
+        recordClientError("API/update/status", e.message || e);
       }
       const lines = [
         "=== 台彩開獎看板 診斷報告 ===",
@@ -1027,6 +1034,16 @@
         (d.log_tail || []).forEach(function(l) { lines.push(l); });
       } else {
         lines.push("後端 /api/diagnostics 無法連線");
+      }
+      lines.push("--- 熱更新狀態 ---");
+      if (u) {
+        lines.push("本機版本: " + (u.local_version || "-") + " | 通道: " + (u.channel || "stable") + " | 可回滾: " + (u.can_rollback ? "是" : "否"));
+        lines.push("清單網址: " + (u.manifest_url || "未設定"));
+        if (u.last_check_at) lines.push("最後檢查: " + u.last_check_at);
+        lines.push("最後狀態訊息: " + (u.last_message || "尚無紀錄"));
+        if (u.last_error) lines.push("最後錯誤訊息: " + u.last_error);
+      } else {
+        lines.push("無法讀取 /api/update/status");
       }
       if (clientErrors.length) {
         lines.push("--- 前端錯誤紀錄 ---");
@@ -1305,7 +1322,7 @@
           body: JSON.stringify({ manifest_url: url })
         });
         const out = await r.json();
-        if (!out.ok) { showToast(out.error || "檢查更新失敗", true); return; }
+        if (!out.ok) { const err = out.error || "檢查更新失敗"; recordClientError("Update/check", err); showToast(err, true); return; }
         if (out.update_available) {
           showUpdateBanner(out, true);
         } else {
@@ -1337,7 +1354,7 @@
           body: JSON.stringify({ manifest_url: url, pin: getAdminPinForPost() })
         });
         const out = await r.json();
-        if (!r.ok || !out.ok) { showToast(out.error || "熱更新失敗", true); return; }
+        if (!r.ok || !out.ok) { const err = out.error || "熱更新失敗"; recordClientError("Update/apply", err); showToast(err, true); return; }
         dismissUpdateBanner();
         showToast(out.message || "熱更新完成！");
         await refreshUpdateStatus();
@@ -1355,7 +1372,7 @@
           body: JSON.stringify({ pin: getAdminPinForPost() })
         });
         const out = await r.json();
-        if (!r.ok || !out.ok) { showToast(out.error || "回滾失敗", true); return; }
+        if (!r.ok || !out.ok) { const err = out.error || "回滾失敗"; recordClientError("Update/rollback", err); showToast(err, true); return; }
         showToast(out.message || "已回滾！");
         await refreshUpdateStatus();
         if (out.reload_required && window.confirm("已成功回滾至舊版，是否立即重新載入後台頁面？")) {
