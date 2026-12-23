@@ -584,17 +584,28 @@
         <button type="button" class="btn sm secondary" style="margin-top:18px;" id="btn-upd-rollback" onclick="rollbackRemoteUpdate()">回滾上一版</button>
       </div>
       <div class="row" style="margin-top:12px;margin-bottom:0;border-top:1px solid rgba(245,207,115,0.2);padding-top:12px;">
-        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="alert-enabled" /> 啟用異常主動通知（Webhook）</label>
+        <label class="inline" style="margin-top:18px;"><input type="checkbox" id="alert-enabled" /> 啟用異常主動通知（Telegram / Webhook）</label>
         <div class="field">
           <span>連續失敗門檻（次）</span>
           <input type="number" id="alert-threshold" min="1" max="20" style="width:92px;" />
         </div>
         <div class="field" style="flex:1;min-width:220px;">
-          <span>通知 Webhook 網址（Slack / Discord / 自建 Relay）</span>
+          <span>通知 Webhook 網址（選填：Slack / Discord / 自建 Relay）</span>
           <input type="text" id="alert-webhook-url" placeholder="https://hooks.example.com/..." />
         </div>
         <button type="button" class="btn sm secondary" style="margin-top:18px;" onclick="testAlertWebhook()">測試通知</button>
       </div>
+      <div class="row" style="margin-top:8px;margin-bottom:0;">
+        <div class="field" style="flex:1;min-width:220px;">
+          <span>Telegram Bot Token（原生直連，選填）</span>
+          <input type="password" id="alert-tg-token" placeholder="123456:ABC-DEF..." autocomplete="off" />
+        </div>
+        <div class="field" style="flex:1;min-width:200px;">
+          <span>Telegram Chat ID（個人或群組 ID，選填）</span>
+          <input type="text" id="alert-tg-chat-id" placeholder="例如：123456789 或 -1001234567890" />
+        </div>
+      </div>
+      <div class="sub" style="margin-top:4px;">可單獨填寫 Telegram、單獨填寫 Webhook，或兩者同時啟用；填完後可先按「測試通知」驗證，再按右上角儲存。</div>
     </section>
 
     <!-- 1.2 雙階段開獎來源監控（auzo.tw ＋ pilio.idv.tw → 台彩官方覆寫） -->
@@ -645,7 +656,6 @@
           <button class="btn sm secondary" onclick="quickLockTheme('classic')">平日經典版</button>
           <button class="btn sm secondary" onclick="quickLockTheme('ram_spring')">新春期間</button>
           <button class="btn sm secondary" onclick="quickLockTheme('christmas')">聖誕節限定</button>
-          <button class="btn sm secondary" onclick="quickLockTheme('dongzhi')">冬至限定</button>
         </div>
       </div>
 
@@ -1328,11 +1338,18 @@
     }
     async function testAlertWebhook() {
       const url = ((document.getElementById("alert-webhook-url") || {}).value || "").trim();
+      const tgToken = ((document.getElementById("alert-tg-token") || {}).value || "").trim();
+      const tgChatId = ((document.getElementById("alert-tg-chat-id") || {}).value || "").trim();
       try {
         const r = await fetch("/api/alerts/test", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ webhook_url: url, pin: getAdminPinForPost() })
+          body: JSON.stringify({
+            webhook_url: url,
+            telegram_bot_token: tgToken,
+            telegram_chat_id: tgChatId,
+            pin: getAdminPinForPost()
+          })
         });
         const out = await r.json();
         if (!r.ok || !out.ok) { showToast(out.error || "測試通知失敗", true); return; }
@@ -1765,8 +1782,7 @@
       classic: "平日經典版",
       ram_cny: "過年期間（金羊獻瑞・賀歲）",
       ram_spring: "新春期間（金羊獻瑞・開春）",
-      christmas: "聖誕節限定（松綠雪夜）",
-      dongzhi: "冬至限定（湯圓團圓夜）"
+      christmas: "聖誕節限定（松綠雪夜）"
     };
 
     function getTaipeiTodayStr() {
@@ -1890,7 +1906,6 @@
                 '<option value="classic"' + (s.theme === "classic" ? " selected" : "") + '>平日經典版</option>' +
                 '<option value="ram_spring"' + (s.theme === "ram_spring" ? " selected" : "") + '>新春期間（金羊獻瑞・開春）</option>' +
                 '<option value="christmas"' + (s.theme === "christmas" ? " selected" : "") + '>聖誕節限定（松綠雪夜）</option>' +
-                '<option value="dongzhi"' + (s.theme === "dongzhi" ? " selected" : "") + '>冬至限定（湯圓團圓夜）</option>' +
               '</select>' +
             '</div>' +
           '</div>' +
@@ -2010,6 +2025,8 @@
       setChk("alert-enabled", Boolean(al.enabled));
       setVal("alert-threshold", al.fail_threshold || 3);
       setVal("alert-webhook-url", al.webhook_url || "");
+      setVal("alert-tg-token", al.telegram_bot_token || "");
+      setVal("alert-tg-chat-id", al.telegram_chat_id || "");
       const kk = state.config.kiosk || {};
       setChk("kiosk-reload-enabled", kk.daily_reload_enabled !== false);
       setVal("kiosk-reload-time", kk.daily_reload_time || "03:30");
@@ -2113,7 +2130,9 @@
       c.alerts = {
         enabled: getChk("alert-enabled", false),
         fail_threshold: Math.max(1, Math.min(20, Number(getVal("alert-threshold", 3)) || 3)),
-        webhook_url: String(getVal("alert-webhook-url", "")).trim()
+        webhook_url: String(getVal("alert-webhook-url", "")).trim(),
+        telegram_bot_token: String(getVal("alert-tg-token", "")).trim(),
+        telegram_chat_id: String(getVal("alert-tg-chat-id", "")).trim()
       };
       c.kiosk = Object.assign({}, c.kiosk || {}, {
         daily_reload_enabled: getChk("kiosk-reload-enabled", true),
