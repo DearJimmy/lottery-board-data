@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import re
+import ssl
 import sys
 import tempfile
 import time
@@ -51,6 +52,32 @@ def load_rules() -> dict:
 RULES = load_rules()
 TZ_TW = timezone(timedelta(hours=int(RULES.get("timezone_offset_hours", 8))))
 API_BASE = "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/"
+def build_ssl_context() -> ssl.SSLContext:
+    ca_candidates = []
+    env_ca = os.environ.get("SSL_CERT_FILE", "").strip()
+    if env_ca:
+        ca_candidates.append(env_ca)
+    try:
+        import certifi
+        ca_candidates.append(certifi.where())
+    except Exception:
+        pass
+    ca_candidates.extend([
+        os.path.join(BASE_DIR, "runtime", "cacert.pem"),
+        os.path.join(BASE_DIR, "cacert.pem"),
+    ])
+    for ca_path in ca_candidates:
+        if ca_path and os.path.isfile(ca_path):
+            try:
+                return ssl.create_default_context(cafile=ca_path)
+            except Exception:
+                continue
+    return ssl.create_default_context()
+
+
+SSL_CONTEXT = build_ssl_context()
+
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -228,7 +255,7 @@ def fetch_latest_item(endpoint: str, list_key: str) -> dict:
     for m in month_candidates():
         url = f"{API_BASE}{endpoint}?period=&month={m}&endMonth={m}&pageNum=1&pageSize=1"
         req = urllib.request.Request(url, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=15, context=SSL_CONTEXT) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
         arr = (payload.get("content") or {}).get(list_key) or []
         if arr:
@@ -238,6 +265,76 @@ def fetch_latest_item(endpoint: str, list_key: str) -> dict:
 
 def fmt_date(iso_str: str) -> str:
     return str(iso_str or "").replace("/", "-")[:10]
+
+
+def normalize_period(raw) -> str:
+    """Normalize a Taiwan Lottery period string to pure ROC digits (e.g. '115000309')."""
+    s = str(raw or "").strip()
+    if not s:
+        return ""
+    s = re.sub(r"[第期\s/\-]", "", s)
+    if re.fullmatch(r"\d{9}", s):
+        return s
+    m = re.search(r"(\d{9})", s)
+    if m:
+        return m.group(1)
+    if re.fullmatch(r"\d{7,10}", s):
+        return s
+    return ""
+
+
+def infer_next_period(game_key: str, target_date_str: str, existing_rec: dict) -> str:
+    """Conservatively infer the next 9-digit ROC period from the previous record.
+
+    Counts scheduled draw days for ``game_key`` strictly after ``prev_date`` up to
+    and including ``target_date_str``, handling ROC year rollover.
+    Returns empty string if inputs are insufficient or out of order.
+    """
+    if not isinstance(existing_rec, dict) or not target_date_str:
+        return ""
+    prev_period = normalize_period(existing_rec.get("period", ""))
+    prev_date_str = fmt_date(existing_rec.get("date", ""))
+    if not prev_period or len(prev_period) != 9 or not prev_date_str:
+        return ""
+    try:
+        prev_dt = datetime.strptime(prev_date_str, "%Y-%m-%d").date()
+        target_dt = datetime.strptime(fmt_date(target_date_str), "%Y-%m-%d").date()
+    except ValueError:
+        return ""
+    if target_dt == prev_dt:
+        return prev_period
+    if target_dt < prev_dt:
+        return ""
+
+    draw_days = set(_game_draw_weekdays(game_key))
+    prev_roc = int(prev_period[:3])
+    prev_seq = int(prev_period[3:])
+    target_roc = target_dt.year - 1911
+
+    if target_roc > prev_roc:
+        # ROC year rollover: count scheduled draw days from Jan 1 of target year to target_dt
+        seq = 0
+        cur = target_dt.replace(month=1, day=1)
+        while cur <= target_dt:
+            js_day = (cur.weekday() + 1) % 7
+            if js_day in draw_days:
+                seq += 1
+            cur += timedelta(days=1)
+        if seq <= 0:
+            seq = 1
+        return f"{target_roc:03d}{seq:06d}"
+
+    # Same ROC year: increment by scheduled draw days strictly after prev_dt up to target_dt
+    draw_count = 0
+    cur = prev_dt + timedelta(days=1)
+    while cur <= target_dt:
+        js_day = (cur.weekday() + 1) % 7
+        if js_day in draw_days:
+            draw_count += 1
+        cur += timedelta(days=1)
+    if draw_count <= 0:
+        return ""
+    return f"{prev_roc:03d}{prev_seq + draw_count:06d}"
 
 
 def fmt_ball(val) -> str:
@@ -314,7 +411,7 @@ def fetch_html(url: str, timeout: int = 15) -> str:
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": HEADERS["Accept-Language"],
     })
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CONTEXT) as resp:
         raw = resp.read()
         ct = resp.headers.get("Content-Type", "")
     return decode_html_bytes(raw, ct)
@@ -334,7 +431,7 @@ def parse_auzo_html(html_text: str) -> dict:
     if m_lotto:
         nums_draw = [fmt_ball(m_lotto.group(i)) for i in range(3, 9)]
         result["lotto"] = {
-            "period": m_lotto.group(1),
+            "period": normalize_period(m_lotto.group(1)),
             "date": m_lotto.group(2),
             "numbers_draw": nums_draw,
             "numbers_sort": sort_lotto_tokens(nums_draw),
@@ -351,7 +448,7 @@ def parse_auzo_html(html_text: str) -> dict:
     if m_power:
         nums_draw = [fmt_ball(m_power.group(i)) for i in range(3, 9)]
         result["power"] = {
-            "period": m_power.group(1),
+            "period": normalize_period(m_power.group(1)),
             "date": m_power.group(2),
             "numbers_draw": nums_draw,
             "numbers_sort": sort_lotto_tokens(nums_draw),
@@ -368,7 +465,7 @@ def parse_auzo_html(html_text: str) -> dict:
     if m_539:
         nums_draw = [fmt_ball(m_539.group(i)) for i in range(3, 8)]
         result["daily539"] = {
-            "period": m_539.group(1),
+            "period": normalize_period(m_539.group(1)),
             "date": m_539.group(2),
             "numbers_draw": nums_draw,
             "numbers_sort": sort_lotto_tokens(nums_draw),
@@ -384,7 +481,7 @@ def parse_auzo_html(html_text: str) -> dict:
     if m_s3:
         digits = [fmt_digit(m_s3.group(i)) for i in range(3, 6)]
         result["star3"] = {
-            "period": m_s3.group(1),
+            "period": normalize_period(m_s3.group(1)),
             "date": m_s3.group(2),
             "numbers_draw": digits,
             "numbers_sort": list(digits),
@@ -400,7 +497,7 @@ def parse_auzo_html(html_text: str) -> dict:
     if m_s4:
         digits = [fmt_digit(m_s4.group(i)) for i in range(3, 7)]
         result["star4"] = {
-            "period": m_s4.group(1),
+            "period": normalize_period(m_s4.group(1)),
             "date": m_s4.group(2),
             "numbers_draw": digits,
             "numbers_sort": list(digits),
@@ -408,6 +505,13 @@ def parse_auzo_html(html_text: str) -> dict:
         }
 
     return result
+
+
+def _extract_optional_period(text: str, match_end: int) -> str:
+    """Look shortly after a pilio match for an optional 第XXX期 marker."""
+    tail = text[match_end:match_end + 48]
+    m = re.search(r"第\s*(\d{7,10})\s*期", tail)
+    return normalize_period(m.group(1)) if m else ""
 
 
 def parse_pilio_html(html_text: str) -> dict:
@@ -422,11 +526,15 @@ def parse_pilio_html(html_text: str) -> dict:
     )
     if m_539:
         nums = sort_lotto_tokens([x.strip() for x in m_539.group(1).split(",")])
-        result["daily539"] = {
+        rec = {
             "date": fmt_date(m_539.group(2)),
             "numbers_sort": nums,
             "source": "pilio",
         }
+        p = _extract_optional_period(text, m_539.end())
+        if p:
+            rec["period"] = p
+        result["daily539"] = rec
 
     # 大樂透開獎號碼 04,08,26,40,48,49 特別號: 01 開獎日期: 2026/12/18(五)
     m_lotto = re.search(
@@ -435,12 +543,16 @@ def parse_pilio_html(html_text: str) -> dict:
     )
     if m_lotto:
         nums = sort_lotto_tokens([x.strip() for x in m_lotto.group(1).split(",")])
-        result["lotto"] = {
+        rec = {
             "date": fmt_date(m_lotto.group(3)),
             "numbers_sort": nums,
             "special": fmt_ball(m_lotto.group(2)),
             "source": "pilio",
         }
+        p = _extract_optional_period(text, m_lotto.end())
+        if p:
+            rec["period"] = p
+        result["lotto"] = rec
 
     # 威力彩開獎號碼 02,05,08,14,22,29 第二區: 01 開獎日期: 2026/12/17(四)
     m_power = re.search(
@@ -449,12 +561,16 @@ def parse_pilio_html(html_text: str) -> dict:
     )
     if m_power:
         nums = sort_lotto_tokens([x.strip() for x in m_power.group(1).split(",")])
-        result["power"] = {
+        rec = {
             "date": fmt_date(m_power.group(3)),
             "numbers_sort": nums,
             "special": fmt_ball(m_power.group(2)),
             "source": "pilio",
         }
+        p = _extract_optional_period(text, m_power.end())
+        if p:
+            rec["period"] = p
+        result["power"] = rec
 
     # 3星彩開獎號碼 807 開獎日期: 2026/12/19(六)
     m_s3 = re.search(
@@ -463,11 +579,15 @@ def parse_pilio_html(html_text: str) -> dict:
     )
     if m_s3:
         digits = [fmt_digit(m_s3.group(i)) for i in range(1, 4)]
-        result["star3"] = {
+        rec = {
             "date": fmt_date(m_s3.group(4)),
             "numbers_sort": digits,
             "source": "pilio",
         }
+        p = _extract_optional_period(text, m_s3.end())
+        if p:
+            rec["period"] = p
+        result["star3"] = rec
 
     # 4星彩開獎號碼 9721 開獎日期: 2026/12/19(六)
     m_s4 = re.search(
@@ -476,11 +596,15 @@ def parse_pilio_html(html_text: str) -> dict:
     )
     if m_s4:
         digits = [fmt_digit(m_s4.group(i)) for i in range(1, 5)]
-        result["star4"] = {
+        rec = {
             "date": fmt_date(m_s4.group(5)),
             "numbers_sort": digits,
             "source": "pilio",
         }
+        p = _extract_optional_period(text, m_s4.end())
+        if p:
+            rec["period"] = p
+        result["star4"] = rec
 
     return result
 
@@ -556,12 +680,24 @@ def reconcile_provisional_game(
 
     # Only auzo has today's draw (pilio still on previous draw date -> provisional_single)
     if auzo_today and not pilio_today:
-        period = str(auzo_rec.get("period", ""))
+        period = normalize_period(auzo_rec.get("period", ""))
+        period_inferred = False
+        if not period:
+            if existing_rec and existing_rec.get("date") == today_str and normalize_period(existing_rec.get("period", "")):
+                period = normalize_period(existing_rec.get("period", ""))
+                period_inferred = bool(existing_rec.get("period_inferred"))
+            else:
+                inferred = infer_next_period(game_key, today_str, existing_rec)
+                if inferred:
+                    period = inferred
+                    period_inferred = True
         raw_draw = [format_token(game_key, x) for x in auzo_rec.get("numbers_draw", [])]
         nums_sort = list(raw_draw) if game_key in DIGIT_GAMES else sort_lotto_tokens(raw_draw)
         rec = {
             "record_key": f"{game_key}:{period}" if period else f"{game_key}:{today_str}",
             "period": period,
+            "period_inferred": period_inferred,
+            "period_conflict": False,
             "date": today_str,
             "numbers": list(raw_draw) if game_key in DIGIT_GAMES else list(nums_sort),
             "numbers_draw": raw_draw,
@@ -579,10 +715,22 @@ def reconcile_provisional_game(
     # If only pilio has today's draw (unusual edge case)
     if pilio_today and not auzo_today:
         nums_sort = [format_token(game_key, x) for x in pilio_rec.get("numbers_sort", [])]
-        prev_period = str(existing_rec.get("period", "")) if existing_rec and existing_rec.get("date") == today_str else ""
+        period = normalize_period(pilio_rec.get("period", ""))
+        period_inferred = False
+        if not period:
+            if existing_rec and existing_rec.get("date") == today_str and normalize_period(existing_rec.get("period", "")):
+                period = normalize_period(existing_rec.get("period", ""))
+                period_inferred = bool(existing_rec.get("period_inferred"))
+            else:
+                inferred = infer_next_period(game_key, today_str, existing_rec)
+                if inferred:
+                    period = inferred
+                    period_inferred = True
         rec = {
-            "record_key": f"{game_key}:{prev_period}" if prev_period else f"{game_key}:{today_str}",
-            "period": prev_period,
+            "record_key": f"{game_key}:{period}" if period else f"{game_key}:{today_str}",
+            "period": period,
+            "period_inferred": period_inferred,
+            "period_conflict": False,
             "date": today_str,
             "numbers": list(nums_sort),
             "numbers_draw": list(nums_sort) if game_key in DIGIT_GAMES else [],
@@ -597,8 +745,29 @@ def reconcile_provisional_game(
             rec["special"] = format_token(game_key, pilio_rec.get("special", ""))
         return rec
 
-    # Both sources have today's draw -> compare!
-    period = str(auzo_rec.get("period", ""))
+    # Both sources have today's draw -> compare periods and numbers!
+    a_period = normalize_period(auzo_rec.get("period", ""))
+    p_period = normalize_period(pilio_rec.get("period", ""))
+    period_conflict = False
+    period_inferred = False
+    if a_period and p_period:
+        if a_period == p_period:
+            period = a_period
+        else:
+            period = ""
+            period_conflict = True
+    elif a_period:
+        period = a_period
+    elif p_period:
+        period = p_period
+    else:
+        if existing_rec and existing_rec.get("date") == today_str and normalize_period(existing_rec.get("period", "")):
+            period = normalize_period(existing_rec.get("period", ""))
+            period_inferred = bool(existing_rec.get("period_inferred"))
+        else:
+            inferred = infer_next_period(game_key, today_str, existing_rec)
+            period = inferred
+            period_inferred = bool(inferred)
     record_key = f"{game_key}:{period}" if period else f"{game_key}:{today_str}"
     auzo_draw = [format_token(game_key, x) for x in auzo_rec.get("numbers_draw", [])]
     if game_key in DIGIT_GAMES:
@@ -610,7 +779,7 @@ def reconcile_provisional_game(
 
     expected_len = GAME_MAIN_COUNTS[game_key]
     merged_sort = []
-    has_conflict = len(a_cmp) != expected_len or len(p_cmp) != expected_len
+    has_conflict = period_conflict or len(a_cmp) != expected_len or len(p_cmp) != expected_len
     for i in range(max(len(a_cmp), len(p_cmp))):
         av = a_cmp[i] if i < len(a_cmp) else ""
         pv = p_cmp[i] if i < len(p_cmp) else ""
@@ -634,6 +803,8 @@ def reconcile_provisional_game(
         rec = {
             "record_key": record_key,
             "period": period,
+            "period_inferred": period_inferred,
+            "period_conflict": False,
             "date": today_str,
             "numbers": list(auzo_draw) if game_key in DIGIT_GAMES else list(merged_sort),
             "numbers_draw": auzo_draw,
@@ -686,6 +857,8 @@ def reconcile_provisional_game(
     rec = {
         "record_key": record_key,
         "period": period,
+        "period_inferred": period_inferred,
+        "period_conflict": period_conflict,
         "date": today_str,
         "numbers": list(merged_sort),
         "numbers_draw": auzo_draw,

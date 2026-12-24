@@ -1,32 +1,33 @@
 {
-  "schema_version": 1,
-  "version": "2026.12.24-r01",
+  "schema_version": 2,
+  "version": "2026.12.24-r03",
+  "min_backend_version": "2026.12.24-r03",
   "channel": "stable",
-  "generated_at": "2026-12-24T11:33:00.721629+08:00",
+  "generated_at": "2026-12-24T12:55:42.372687+08:00",
   "base_url": "",
   "files": {
     "index.html": {
-      "sha256": "1ca7fb6ef8f9335e7ea0343b852672fd48fbe3ad279268ee860c6a723607d7fa",
-      "size": 148205
+      "sha256": "f2ea127abd4fc15656cb5f19e038fb44103022a0a43247fe4c3e21e0927fa844",
+      "size": 148411
     },
     "admin.html": {
-      "sha256": "91e5fa09a0e750ae2f87962eac7d9077b8de1991222cdfec4deeff88ff597e63",
-      "size": 145117
+      "sha256": "7a80b69c6ad627487a6e04095c5fbcbaaf1f0b4483eb67906892ec58473f1cf5",
+      "size": 147835
     },
     "themes.json": {
-      "sha256": "e811bba0543dae6a3795aa9b3849fb2aa483f600c34ec09cf045658bdadd6da9",
+      "sha256": "49308b6b72ad3e5c360256902b715022f0fa94fce731fcad29b965091bf9dcd1",
       "size": 13828
     },
     "rules.json": {
-      "sha256": "b9024127da0633aaa49da0892e2ccf9d624e81555e842bcd9532bd97dd5d33c2",
+      "sha256": "876b3dcade9996fab3af4ab08356e06bc2b07e614fc25b258cd5b204cd8ffc23",
       "size": 2199
     },
     "manifest.json": {
-      "sha256": "17d994be6dd688718913200a94595a08312cf5139887eaf585e97fddfa669321",
+      "sha256": "0794301fc667f1e54999b800a5c140597619aacb513474b2dc602a45e85495d6",
       "size": 533
     },
     "sw.js": {
-      "sha256": "27e3a957e101ed5e4fa187f59589115cffeaee8b197e903f7c99fee5de6f923c",
+      "sha256": "0a08633d12c284f489e6db97ce6b9e58ec603e1ce093697637d2fbcd4b1163ca",
       "size": 2287
     },
     "bg.png": {
@@ -48,6 +49,16 @@
     "bg_dongzhi_locked.jpg": {
       "sha256": "e5da6668d66cf543635b8e9b68edc5134bba1408423580dc1df37d37dfbcfe79",
       "size": 890556
+    }
+  },
+  "backend_files": {
+    "server.py": {
+      "sha256": "60ed7b774016d10bfdca29f13217d6e6581415de6180bf9a05c744e6923dba9a",
+      "size": 78628
+    },
+    "sync_lottery.py": {
+      "sha256": "16ac48cbeb5f8cbb2d6b3c9ad01a0b8785dceff81c657b3e87e2b4d95c8acf27",
+      "size": 49676
     }
   }
 }

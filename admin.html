@@ -1608,18 +1608,25 @@
         const r = await fetch("/api/update/check", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ manifest_url: url })
+          body: JSON.stringify({ manifest_url: url, pin: getAdminPinForPost() })
         });
         const out = await r.json();
+        if (r.status === 401) { showAdminPinLock("請先輸入管理 PIN 碼再檢查更新"); return; }
         if (!out.ok) { const err = out.error || "檢查更新失敗"; recordClientError("Update/check", err); showToast(err, true); return; }
         if (out.update_available) {
           showUpdateBanner(out, true);
         } else {
           dismissUpdateBanner();
         }
+        const nFront = (out.changed_files || []).length;
+        const nBack = (out.changed_backend_files || []).length;
+        const parts = [];
+        if (nFront) parts.push("前端 " + nFront + " 檔");
+        if (nBack) parts.push("後端 " + nBack + " 檔");
         let msg = out.update_available
-          ? ("發現新版 " + out.remote_version + "（" + (out.changed_files || []).length + " 檔）")
+          ? ("發現新版 " + out.remote_version + "（" + (parts.join("、") || "待更新") + "）")
           : "目前已是最新版本";
+        if (out.backend_incompatible) msg += "｜⚠️ 後端版本過舊，請連同後端一併更新";
         if (url !== savedUrl) msg += "（提示：網址尚未儲存，請按右上角「儲存變更並套用」）";
         showToast(msg);
         await refreshUpdateStatus();
@@ -1635,18 +1642,38 @@
         showToast("已自動展開「系統設定」：請先在「更新清單網址」欄位填入雲端 version.json 網址，再執行熱更新", true);
         return;
       }
+      const hasBackend = Boolean(window.__lastUpdateCheck && window.__lastUpdateCheck.backend_update_available);
+      const backFiles = (window.__lastUpdateCheck && window.__lastUpdateCheck.changed_backend_files) || [];
+      let includeBackend = false;
       const unsavedHint = url !== savedUrl ? "\n（注意：目前的網址尚未儲存至設定檔，建議更新後按右上角儲存。）" : "";
-      if (!window.confirm("確定要從遠端清單執行熱更新嗎？（更新前會自動備份舊版，不覆蓋 config.json 與 posters/）" + unsavedHint)) return;
+      if (hasBackend && backFiles.length) {
+        includeBackend = window.confirm(
+          "偵測到後端程式也有更新：" + backFiles.join("、") + "\n\n" +
+          "・按「確定」：連同後端程式一起執行簽章安全更新，完成後將自動重啟服務。\n" +
+          "・按「取消」：改為詢問是否僅更新前端畫面。" + unsavedHint
+        );
+        if (!includeBackend) {
+          if (!window.confirm("改為僅更新前端畫面與設定定義嗎？（不覆蓋 config.json、posters/ 與後端 .py）")) return;
+        }
+      } else {
+        if (!window.confirm("確定要從遠端清單執行熱更新嗎？（更新前會自動備份舊版，不覆蓋 config.json 與 posters/）" + unsavedHint)) return;
+      }
       try {
         const r = await fetch("/api/update/apply", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ manifest_url: url, pin: getAdminPinForPost() })
+          body: JSON.stringify({ manifest_url: url, pin: getAdminPinForPost(), include_backend: includeBackend })
         });
         const out = await r.json();
+        if (r.status === 401) { showAdminPinLock("請先輸入管理 PIN 碼再執行熱更新"); return; }
         if (!r.ok || !out.ok) { const err = out.error || "熱更新失敗"; recordClientError("Update/apply", err); showToast(err, true); return; }
         dismissUpdateBanner();
         showToast(out.message || "熱更新完成！");
+        if (out.restart_required) {
+          showToast("後端已更新，服務正在自動重啟，約 3 秒後將重新整理頁面...");
+          setTimeout(function() { location.reload(); }, 3200);
+          return;
+        }
         await refreshUpdateStatus();
         if (out.reload_required && window.confirm("熱更新已完成，是否立即重新載入後台頁面以套用新版介面？")) {
           location.reload();
@@ -2579,15 +2606,24 @@
 
     let updateBannerDismissed = false;
     function showUpdateBanner(out, force) {
+      window.__lastUpdateCheck = out || null;
       if ((!force && updateBannerDismissed) || !out || !out.update_available) return;
       if (force) updateBannerDismissed = false;
       const el = document.getElementById("update-available-banner");
       const t = document.getElementById("upd-banner-title");
       const d = document.getElementById("upd-banner-desc");
       if (!el) return;
-      const n = (out.changed_files || []).length;
+      const nFront = (out.changed_files || []).length;
+      const nBack = (out.changed_backend_files || []).length;
+      const parts = [];
+      if (nFront) parts.push("前端 " + nFront + " 檔");
+      if (nBack) parts.push("後端 " + nBack + " 檔");
       if (t) t.textContent = "發現新版本 " + (out.remote_version || "") + " 可更新";
-      if (d) d.textContent = "目前有 " + n + " 個檔案待更新。點擊右側即可一鍵安全熱更新（更新前會自動備份舊版，不覆蓋設定與海報）。";
+      if (d) {
+        d.textContent = "目前有 " + (parts.join("、") || "待更新檔案") + "。" +
+          (out.backend_incompatible ? "此版本需同步更新後端程式才能正常使用新功能；" : "") +
+          "點擊右側即可一鍵安全熱更新（更新前會自動備份舊版，不覆蓋設定與海報）。";
+      }
       el.style.display = "flex";
     }
     function dismissUpdateBanner() {
@@ -2602,7 +2638,7 @@
         const r = await fetch("/api/update/check", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ manifest_url: url })
+          body: JSON.stringify({ manifest_url: url, pin: getAdminPinForPost() })
         });
         if (!r.ok) return;
         const out = await r.json();
@@ -2952,7 +2988,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ pin: pin })
         });
-        const out = await res.json();
+        let out = {};
+        try { out = await res.json(); } catch (e) {}
+        if (res.status === 404) {
+          setAdminLockErr("後端程式尚未更新至最新版本，請先更新 server.py 並重啟", true);
+          return;
+        }
         if (res.ok && out.ok) {
           hideAdminPinLock();
           updateLogoutButtonVisibility(true);
@@ -2981,6 +3022,13 @@
     async function checkAdminAuthAndBoot() {
       try {
         const res = await fetch("/api/auth/status?t=" + Date.now(), { cache: "no-store" });
+        if (res.status === 404) {
+          hideAdminPinLock();
+          updateLogoutButtonVisibility(false);
+          await loadState().catch(function() {});
+          showToast("偵測到後端 server.py 版本過舊，請先更新後端程式並重啟以啟用完整 PIN 鎖定保護", true);
+          return;
+        }
         if (res.ok) {
           const st = await res.json();
           updateLogoutButtonVisibility(Boolean(st.has_pin));
@@ -2991,19 +3039,26 @@
         }
       } catch (e) {}
       hideAdminPinLock();
-      const lockInp = document.getElementById("admin-lock-input");
-      if (lockInp) {
-        lockInp.addEventListener("keydown", function(ev) {
-          if (ev.key === "Enter") { ev.preventDefault(); submitAdminPinUnlock(); }
-        });
-      }
-      checkAdminAuthAndBoot();
+      loadState().then(function() {
+        setTimeout(silentCheckRemoteUpdate, 800);
+      }).catch(function(err) {
+        setServerOfflineUI(true);
+        document.getElementById("log-box").textContent = err.message;
+        renderSyncBanner(null, true);
+        showToast(err.message, true);
+      });
     }
 
     window.addEventListener("DOMContentLoaded", function() {
       let savedFs = "sm";
       try { savedFs = localStorage.getItem(ADMIN_FONT_SIZE_KEY) || "sm"; } catch (e) {}
       setAdminFontSize(savedFs, true);
+      const lockInp = document.getElementById("admin-lock-input");
+      if (lockInp) {
+        lockInp.addEventListener("keydown", function(ev) {
+          if (ev.key === "Enter") { ev.preventDefault(); submitAdminPinUnlock(); }
+        });
+      }
       const urgentInput = document.getElementById("mq-urgent-text");
       if (urgentInput) {
         urgentInput.addEventListener("input", function() {
@@ -3032,14 +3087,7 @@
           saveConfig();
         }
       });
-      loadState().then(function() {
-        setTimeout(silentCheckRemoteUpdate, 800);
-      }).catch(function(err) {
-        setServerOfflineUI(true);
-        document.getElementById("log-box").textContent = err.message;
-        renderSyncBanner(null, true);
-        showToast(err.message, true);
-      });
+      checkAdminAuthAndBoot();
       window.addEventListener("offline", function() { setServerOfflineUI(true); });
       window.addEventListener("online", function() { checkServerHealth(false); });
       setInterval(function() { checkServerHealth(false); }, 15000);
