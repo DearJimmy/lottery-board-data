@@ -277,7 +277,7 @@
       width: 2618px;
       height: 1472px;
       flex: 0 0 auto;
-      background: url("bg.png?v=2026.12.23-r17") 0 0 / 2618px 1472px no-repeat;
+      background: url("bg.png?v=2026.12.24-r01") 0 0 / 2618px 1472px no-repeat;
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
       transform-origin: center center;
       overflow: hidden;
@@ -1807,6 +1807,103 @@
       font-size: 14px;
       color: rgba(255, 234, 178, 0.82);
     }
+
+    /* ===== 後台管理 PIN 驗證 Modal ===== */
+    .pin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pin-modal-backdrop.open { display: flex; }
+    .pin-modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    .pin-modal-card.shake { animation: pinShake 0.35s ease-in-out; }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .pin-modal-title { font-size: 19px; font-weight: 700; margin: 0 0 4px; }
+    .pin-modal-sub { font-size: 13px; color: #cbd5e1; margin: 0 0 14px; }
+    .pin-dots {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+    .pin-dot-placeholder { font-size: 12px; color: #94a3b8; }
+    .pin-error {
+      min-height: 20px;
+      font-size: 12.5px;
+      color: #fca5a5;
+      margin: 0 0 10px;
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pin-key {
+      height: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: #334155;
+      color: #f8fafc;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .pin-key:hover { background: #475569; }
+    .pin-key:active { transform: scale(0.95); }
+    .pin-key.fn { font-size: 14px; background: #1e293b; color: #cbd5e1; }
+    .pin-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+    }
+    .pin-modal-actions button {
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pin-btn-cancel { background: #334155; color: #e2e8f0; }
+    .pin-btn-submit { background: #f59e0b; color: #0f172a; }
+    .pin-btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -1906,13 +2003,13 @@
       <!-- 新春滿版主題專用標籤（2+8「億」字與官方彩種圖示） -->
       <div class="rs-overlay rs-yi" style="left:538px; top:312px; width:56px; height:132px;">億</div>
       <div class="rs-overlay rs-yi" style="left:1796px; top:312px; width:56px; height:132px;">億</div>
-      <div class="rs-overlay rs-jp-logo" style="left:128px; top:318px; width:182px; height:120px;"><img src="logo_power.png?v=2026.12.23-r17" alt="威力彩" /></div>
-      <div class="rs-overlay rs-jp-logo" style="left:1388px; top:318px; width:182px; height:120px;"><img src="logo_lotto.png?v=2026.12.23-r17" alt="大樂透" /></div>
-      <div class="rs-overlay rs-game-logo" style="left:146px;  top:643px;"><img src="logo_power.png?v=2026.12.23-r17" alt="威力彩" /></div>
-      <div class="rs-overlay rs-game-logo" style="left:1404px; top:643px;"><img src="logo_lotto.png?v=2026.12.23-r17" alt="大樂透" /></div>
-      <div class="rs-overlay rs-game-logo" style="left:146px;  top:961px;"><img src="logo_star3.png?v=2026.12.23-r17" alt="3星彩" /></div>
-      <div class="rs-overlay rs-game-logo" style="left:1404px; top:961px;"><img src="logo_star4.png?v=2026.12.23-r17" alt="4星彩" /></div>
-      <div class="rs-overlay rs-game-logo" style="left:146px;  top:1277px;"><img src="logo_daily539.png?v=2026.12.23-r17" alt="今彩539" /></div>
+      <div class="rs-overlay rs-jp-logo" style="left:128px; top:318px; width:182px; height:120px;"><img src="logo_power.png?v=2026.12.24-r01" alt="威力彩" /></div>
+      <div class="rs-overlay rs-jp-logo" style="left:1388px; top:318px; width:182px; height:120px;"><img src="logo_lotto.png?v=2026.12.24-r01" alt="大樂透" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:146px;  top:643px;"><img src="logo_power.png?v=2026.12.24-r01" alt="威力彩" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:1404px; top:643px;"><img src="logo_lotto.png?v=2026.12.24-r01" alt="大樂透" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:146px;  top:961px;"><img src="logo_star3.png?v=2026.12.24-r01" alt="3星彩" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:1404px; top:961px;"><img src="logo_star4.png?v=2026.12.24-r01" alt="4星彩" /></div>
+      <div class="rs-overlay rs-game-logo" style="left:146px;  top:1277px;"><img src="logo_daily539.png?v=2026.12.24-r01" alt="今彩539" /></div>
 
       <!-- 聖誕節主題限定特效（僅在 .stage.theme-christmas 啟用） -->
       <div class="xmas-effects" aria-hidden="true">
@@ -2070,7 +2167,7 @@
   <div class="toolbar-zone">
     <div class="toolbar">
       <span id="status-pill" class="status-pill">載入中...</span>
-      <a class="btn" href="/admin.html">後台管理</a>
+      <button type="button" class="btn" onclick="openAdminWithPin()">後台管理</button>
       <button class="btn secondary" onclick="refreshAll()">立即同步</button>
       <button class="btn secondary" id="btn-toggle-sd" onclick="toggleSecondDesktopPreview()">預覽第二桌面</button>
       <button class="btn secondary" id="btn-toggle-carousel" onclick="toggleCarouselVisibility()">隱藏輪播</button>
@@ -2289,35 +2386,35 @@
         id: "classic",
         label: "平日經典版",
         badge: "",
-        bgCandidates: ["bg.png?v=2026.12.23-r17"]
+        bgCandidates: ["bg.png?v=2026.12.24-r01"]
       },
       ram_cny: {
         id: "ram_cny",
         label: "過年期間（金羊獻瑞・賀歲）",
         badge: "金羊獻瑞 · 賀歲版",
         layout: "classic",
-        bgCandidates: ["bg_ram_cny_locked.png?v=2026.12.23-r17", "bg.png?v=2026.12.23-r17"]
+        bgCandidates: ["bg_ram_cny_locked.png?v=2026.12.24-r01", "bg.png?v=2026.12.24-r01"]
       },
       ram_spring: {
         id: "ram_spring",
         label: "新春期間（金羊獻瑞・開春）",
         badge: "金羊獻瑞 · 新春迎財",
         layout: "ram_spring",
-        bgCandidates: ["bg_ram_spring_locked.jpg?v=2026.12.23-r17", "bg_ram_cny_locked.png?v=2026.12.23-r17", "bg.png?v=2026.12.23-r17"]
+        bgCandidates: ["bg_ram_spring_locked.jpg?v=2026.12.24-r01", "bg_ram_cny_locked.png?v=2026.12.24-r01", "bg.png?v=2026.12.24-r01"]
       },
       christmas: {
         id: "christmas",
         label: "聖誕節限定（松綠雪夜）",
         badge: "聖誕快樂 · 暖心開獎",
         layout: "classic",
-        bgCandidates: ["bg_christmas_locked.jpg?v=2026.12.23-r17", "bg.png?v=2026.12.23-r17"]
+        bgCandidates: ["bg_christmas_locked.jpg?v=2026.12.24-r01", "bg.png?v=2026.12.24-r01"]
       },
       dongzhi: {
         id: "dongzhi",
         label: "冬至限定（湯圓團圓夜）",
         badge: "冬至團圓 · 暖心開獎",
         layout: "dongzhi",
-        bgCandidates: ["bg_dongzhi_locked.jpg?v=2026.12.23-r17", "bg.png?v=2026.12.23-r17"]
+        bgCandidates: ["bg_dongzhi_locked.jpg?v=2026.12.24-r01", "bg.png?v=2026.12.24-r01"]
       }
     };
     const themeBgResolved = {};
@@ -2463,11 +2560,11 @@
         return;
       }
 
-      const candidates = meta.bgCandidates || ["bg.png?v=2026.12.23-r17"];
+      const candidates = meta.bgCandidates || ["bg.png?v=2026.12.24-r01"];
       const tryNext = function(i) {
         if (i >= candidates.length) {
-          themeBgResolved[meta.id] = "bg.png?v=2026.12.23-r17";
-          stage.style.backgroundImage = 'url("bg.png?v=2026.12.23-r17")';
+          themeBgResolved[meta.id] = "bg.png?v=2026.12.24-r01";
+          stage.style.backgroundImage = 'url("bg.png?v=2026.12.24-r01")';
           return;
         }
         const img = new Image();
@@ -2756,7 +2853,17 @@
         const sEl = document.getElementById("s-" + key);
         const st = item.status || "official";
         const isProv = (st === "conflict" || st === "provisional_single" || st === "provisional" || st === "provisional_tiebreak");
-        if (pEl) pEl.textContent = item.period ? ("第 " + item.period + " 期") : (isProv ? "本期暫定" : "-");
+        if (pEl) {
+          if (item.period_conflict) {
+            pEl.textContent = "第 ? 期（核對中）";
+          } else if (item.period && isProv) {
+            pEl.textContent = "第 " + item.period + " 期（" + (item.period_inferred ? "推算" : "快報") + "）";
+          } else if (item.period) {
+            pEl.textContent = "第 " + item.period + " 期";
+          } else {
+            pEl.textContent = isProv ? "本期暫定" : "-";
+          }
+        }
         if (dEl) dEl.textContent = item.date ? ("開獎日期：" + formatDateWithWeekday(item.date)) : "-";
         if (sEl) {
           let label = "官方";
@@ -3480,6 +3587,176 @@
       if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
         navigator.serviceWorker.register("/sw.js").catch(function() {});
       }
+    });
+  </script>
+
+  <div class="pin-modal-backdrop" id="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="pin-modal-card" id="pin-modal-card">
+      <div class="pin-modal-title" id="pin-modal-title">管理後台驗證</div>
+      <div class="pin-modal-sub" id="pin-modal-sub">請輸入 PIN 碼以開啟後台設定</div>
+      <div class="pin-dots" id="pin-dots" aria-live="polite"><span class="pin-dot-placeholder">尚未輸入</span></div>
+      <div class="pin-error" id="pin-error" role="alert"></div>
+      <div class="pin-keypad" aria-label="PIN 數字鍵盤">
+        <button type="button" class="pin-key" onclick="pinKeyPress('1')">1</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('2')">2</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('3')">3</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('4')">4</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('5')">5</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('6')">6</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('7')">7</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('8')">8</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('9')">9</button>
+        <button type="button" class="pin-key fn" onclick="pinClear()">清除</button>
+        <button type="button" class="pin-key" onclick="pinKeyPress('0')">0</button>
+        <button type="button" class="pin-key fn" onclick="pinBackspace()">⌫</button>
+      </div>
+      <div class="pin-modal-actions">
+        <button type="button" class="pin-btn-cancel" onclick="closePinModal()">取消</button>
+        <button type="button" class="pin-btn-submit" id="pin-submit-btn" onclick="submitPinModal()">進入後台</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let _pinBuffer = "";
+    let _pinModalOpen = false;
+    let _pinLockTimer = null;
+    let _pinBusy = false;
+
+    function renderPinDots() {
+      const box = document.getElementById("pin-dots");
+      if (!box) return;
+      if (!_pinBuffer.length) {
+        box.innerHTML = '<span class="pin-dot-placeholder">尚未輸入</span>';
+        return;
+      }
+      box.innerHTML = Array(_pinBuffer.length).fill('<span class="pin-dot"></span>').join("");
+    }
+    function setPinError(msg, shake) {
+      const err = document.getElementById("pin-error");
+      if (err) err.textContent = msg || "";
+      if (shake) {
+        const card = document.getElementById("pin-modal-card");
+        if (card) {
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+        }
+      }
+    }
+    function startPinLockCountdown(sec) {
+      if (_pinLockTimer) clearInterval(_pinLockTimer);
+      let rem = Math.max(1, parseInt(sec || 60, 10));
+      const btn = document.getElementById("pin-submit-btn");
+      if (btn) btn.disabled = true;
+      setPinError("錯誤次數過多，請於 " + rem + " 秒後再試", false);
+      _pinLockTimer = setInterval(function() {
+        rem -= 1;
+        if (rem <= 0) {
+          clearInterval(_pinLockTimer);
+          _pinLockTimer = null;
+          if (btn) btn.disabled = false;
+          setPinError("", false);
+        } else {
+          setPinError("錯誤次數過多，請於 " + rem + " 秒後再試", false);
+        }
+      }, 1000);
+    }
+    function openPinModal(lockSec) {
+      _pinBuffer = "";
+      _pinModalOpen = true;
+      renderPinDots();
+      setPinError("", false);
+      const modal = document.getElementById("pin-modal");
+      if (modal) modal.classList.add("open");
+      if (lockSec && lockSec > 0) startPinLockCountdown(lockSec);
+    }
+    function closePinModal() {
+      _pinModalOpen = false;
+      _pinBuffer = "";
+      renderPinDots();
+      if (_pinLockTimer) { clearInterval(_pinLockTimer); _pinLockTimer = null; }
+      const btn = document.getElementById("pin-submit-btn");
+      if (btn) btn.disabled = false;
+      const modal = document.getElementById("pin-modal");
+      if (modal) modal.classList.remove("open");
+    }
+    function pinKeyPress(d) {
+      if (!_pinModalOpen || _pinBusy || _pinBuffer.length >= 12) return;
+      _pinBuffer += String(d);
+      renderPinDots();
+      setPinError("", false);
+    }
+    function pinBackspace() {
+      if (!_pinModalOpen || _pinBusy || !_pinBuffer.length) return;
+      _pinBuffer = _pinBuffer.slice(0, -1);
+      renderPinDots();
+    }
+    function pinClear() {
+      if (!_pinModalOpen || _pinBusy) return;
+      _pinBuffer = "";
+      renderPinDots();
+      setPinError("", false);
+    }
+    async function openAdminWithPin() {
+      try {
+        const res = await fetch("/api/auth/status?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) {
+          window.location.href = "/admin.html";
+          return;
+        }
+        const st = await res.json();
+        if (!st.has_pin || st.authenticated) {
+          window.location.href = "/admin.html";
+          return;
+        }
+        openPinModal(st.locked ? st.retry_after : 0);
+      } catch (e) {
+        openPinModal(0);
+        setPinError("目前無法連線後端驗證服務，請確認 server.py 已啟動", false);
+      }
+    }
+    async function submitPinModal() {
+      if (_pinBusy || _pinLockTimer) return;
+      if (!_pinBuffer.length) {
+        setPinError("請先輸入 PIN 碼", true);
+        return;
+      }
+      _pinBusy = true;
+      const btn = document.getElementById("pin-submit-btn");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/verify_pin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: _pinBuffer })
+        });
+        const out = await res.json();
+        if (res.ok && out.ok) {
+          closePinModal();
+          window.location.href = "/admin.html";
+          return;
+        }
+        _pinBuffer = "";
+        renderPinDots();
+        if (res.status === 429) {
+          startPinLockCountdown(out.retry_after || 60);
+        } else {
+          setPinError(out.error || "PIN 碼錯誤，請重試", true);
+        }
+      } catch (e) {
+        setPinError("驗證連線失敗，請確認本機服務是否正常", true);
+      } finally {
+        _pinBusy = false;
+        if (btn && !_pinLockTimer) btn.disabled = false;
+      }
+    }
+    window.addEventListener("keydown", function(ev) {
+      if (!_pinModalOpen) return;
+      if (ev.key >= "0" && ev.key <= "9") { ev.preventDefault(); pinKeyPress(ev.key); }
+      else if (ev.key === "Backspace") { ev.preventDefault(); pinBackspace(); }
+      else if (ev.key === "Enter") { ev.preventDefault(); submitPinModal(); }
+      else if (ev.key === "Escape") { ev.preventDefault(); closePinModal(); }
     });
   </script>
 </body>

@@ -632,6 +632,70 @@
       margin-bottom: 14px;
       background: rgba(0, 0, 0, 0.18);
     }
+
+    /* ===== 後台全螢幕 PIN 鎖定遮罩 ===== */
+    body.pin-locked > header,
+    body.pin-locked > .admin-shell { display: none !important; }
+    .admin-pin-lock {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0f172a;
+      color: #f8fafc;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .admin-pin-lock.open { display: flex; }
+    .admin-lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    .admin-lock-card.shake { animation: adminPinShake 0.35s ease-in-out; }
+    @keyframes adminPinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .admin-lock-title { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+    .admin-lock-sub { font-size: 13px; color: #cbd5e1; margin: 0 0 16px; }
+    .admin-lock-input {
+      width: 100%;
+      box-sizing: border-box;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 20px;
+      text-align: center;
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+    }
+    .admin-lock-err { min-height: 20px; font-size: 13px; color: #fca5a5; margin-bottom: 10px; }
+    .admin-lock-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+    .admin-lock-actions button, .admin-lock-actions a {
+      height: 42px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .admin-lock-back { background: #334155; color: #e2e8f0; }
+    .admin-lock-submit { background: #f59e0b; color: #0f172a; }
+    .admin-lock-submit:disabled { opacity: 0.55; cursor: not-allowed; }
   </style>
 </head>
 <body data-font-size="sm">
@@ -658,6 +722,7 @@
         <a class="btn secondary" href="/" target="_blank">開啟前台看板</a>
         <button class="btn secondary" onclick="triggerSync()">立即抓取官方資料</button>
         <button class="btn" id="btn-save-config" onclick="saveConfig()">儲存並立即套用</button>
+        <button type="button" class="btn secondary" id="btn-admin-logout" style="display:none;" onclick="logoutAdminSession()">登出／鎖定</button>
       </div>
     </div>
   </header>
@@ -2594,6 +2659,7 @@
 
     function renderPinPanel() {
       const hasPin = Boolean(state.config && state.config._has_pin);
+      if (typeof updateLogoutButtonVisibility === "function") updateLogoutButtonVisibility(hasPin);
       const badge = document.getElementById("pin-status-badge");
       const setupPanel = document.getElementById("pin-setup-panel");
       const activePanel = document.getElementById("pin-active-panel");
@@ -2671,6 +2737,7 @@
           body: JSON.stringify(payload)
         });
         const out = await res.json();
+        if (res.status === 401) { showAdminPinLock("驗證已過期或尚未解鎖，請重新輸入 PIN 碼"); throw new Error(out.error || "請先解鎖後台"); }
         if (res.status === 429) {
           const waitSec = out.retry_after ? "（約 " + out.retry_after + " 秒後可重試）" : "";
           throw new Error((out.error || "PIN 碼錯誤次數過多，已暫時鎖定。") + waitSec);
@@ -2824,6 +2891,115 @@
       }
     }
 
+    let _adminLockTimer = null;
+    function updateLogoutButtonVisibility(hasPin) {
+      const btn = document.getElementById("btn-admin-logout");
+      if (btn) btn.style.display = hasPin ? "" : "none";
+    }
+    function setAdminLockErr(msg, shake) {
+      const el = document.getElementById("admin-lock-err");
+      if (el) el.textContent = msg || "";
+      if (shake) {
+        const card = document.getElementById("admin-lock-card");
+        if (card) { card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+      }
+    }
+    function startAdminLockCountdown(sec) {
+      if (_adminLockTimer) clearInterval(_adminLockTimer);
+      let rem = Math.max(1, parseInt(sec || 60, 10));
+      const btn = document.getElementById("admin-lock-submit");
+      if (btn) btn.disabled = true;
+      setAdminLockErr("錯誤次數過多，請於 " + rem + " 秒後再試", false);
+      _adminLockTimer = setInterval(function() {
+        rem -= 1;
+        if (rem <= 0) {
+          clearInterval(_adminLockTimer);
+          _adminLockTimer = null;
+          if (btn) btn.disabled = false;
+          setAdminLockErr("", false);
+        } else {
+          setAdminLockErr("錯誤次數過多，請於 " + rem + " 秒後再試", false);
+        }
+      }, 1000);
+    }
+    function showAdminPinLock(msg, lockSec) {
+      document.body.classList.add("pin-locked");
+      const wrap = document.getElementById("admin-pin-lock");
+      if (wrap) wrap.classList.add("open");
+      setAdminLockErr(msg || "", false);
+      const inp = document.getElementById("admin-lock-input");
+      if (inp) { inp.value = ""; setTimeout(function() { inp.focus(); }, 60); }
+      if (lockSec && lockSec > 0) startAdminLockCountdown(lockSec);
+    }
+    function hideAdminPinLock() {
+      document.body.classList.remove("pin-locked");
+      const wrap = document.getElementById("admin-pin-lock");
+      if (wrap) wrap.classList.remove("open");
+      if (_adminLockTimer) { clearInterval(_adminLockTimer); _adminLockTimer = null; }
+      const btn = document.getElementById("admin-lock-submit");
+      if (btn) btn.disabled = false;
+    }
+    async function submitAdminPinUnlock() {
+      if (_adminLockTimer) return;
+      const inp = document.getElementById("admin-lock-input");
+      const pin = inp ? inp.value.trim() : "";
+      if (!pin) { setAdminLockErr("請輸入 PIN 碼", true); return; }
+      const btn = document.getElementById("admin-lock-submit");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/verify_pin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: pin })
+        });
+        const out = await res.json();
+        if (res.ok && out.ok) {
+          hideAdminPinLock();
+          updateLogoutButtonVisibility(true);
+          await loadState();
+          setTimeout(silentCheckRemoteUpdate, 800);
+          return;
+        }
+        if (inp) inp.value = "";
+        if (res.status === 429) {
+          startAdminLockCountdown(out.retry_after || 60);
+        } else {
+          setAdminLockErr(out.error || "PIN 碼錯誤，請重試", true);
+        }
+      } catch (e) {
+        setAdminLockErr("無法連線驗證服務，請確認 server.py 已啟動", true);
+      } finally {
+        if (btn && !_adminLockTimer) btn.disabled = false;
+      }
+    }
+    async function logoutAdminSession() {
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } catch (e) {}
+      showAdminPinLock("已登出並鎖定後台");
+    }
+    async function checkAdminAuthAndBoot() {
+      try {
+        const res = await fetch("/api/auth/status?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const st = await res.json();
+          updateLogoutButtonVisibility(Boolean(st.has_pin));
+          if (st.has_pin && !st.authenticated) {
+            showAdminPinLock("", st.locked ? st.retry_after : 0);
+            return;
+          }
+        }
+      } catch (e) {}
+      hideAdminPinLock();
+      const lockInp = document.getElementById("admin-lock-input");
+      if (lockInp) {
+        lockInp.addEventListener("keydown", function(ev) {
+          if (ev.key === "Enter") { ev.preventDefault(); submitAdminPinUnlock(); }
+        });
+      }
+      checkAdminAuthAndBoot();
+    }
+
     window.addEventListener("DOMContentLoaded", function() {
       let savedFs = "sm";
       try { savedFs = localStorage.getItem(ADMIN_FONT_SIZE_KEY) || "sm"; } catch (e) {}
@@ -2869,5 +3045,18 @@
       setInterval(function() { checkServerHealth(false); }, 15000);
     });
   </script>
+
+  <div class="admin-pin-lock" id="admin-pin-lock" role="dialog" aria-modal="true" aria-labelledby="admin-lock-title">
+    <div class="admin-lock-card" id="admin-lock-card">
+      <div class="admin-lock-title" id="admin-lock-title">管理後台已鎖定</div>
+      <div class="admin-lock-sub" id="admin-lock-sub">請輸入管理 PIN 碼以繼續檢視與修改設定</div>
+      <input type="password" inputmode="numeric" id="admin-lock-input" class="admin-lock-input" placeholder="••••" autocomplete="off" />
+      <div class="admin-lock-err" id="admin-lock-err" role="alert"></div>
+      <div class="admin-lock-actions">
+        <a class="admin-lock-back" href="/">返回看板</a>
+        <button type="button" class="admin-lock-submit" id="admin-lock-submit" onclick="submitAdminPinUnlock()">解鎖進入</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
