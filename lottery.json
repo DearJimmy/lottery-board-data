@@ -1,72 +1,196 @@
 {
-  "updated_at": "2026-12-27T03:01:59.805318+08:00",
-  "source": "Fallback Initial Payload",
+  "meta": {
+    "schema_version": "1.1.0",
+    "generated_at": "2026-12-26T23:59:12.480467+08:00",
+    "source_status": "stale_cache",
+    "last_error": "HTTP Error 403: Forbidden",
+    "next_expected_update": "2026-12-28T22:05:00+08:00",
+    "local_synced_at": "2026-12-27T10:39:29.233458+08:00"
+  },
+  "updated_at": "2026-12-26T23:59:12.480523+08:00",
+  "source": "Taiwan Lottery Official API (TLCAPIWeB)",
   "jackpots": {
     "power": {
-      "billions": "00",
-      "tail": "00000000"
+      "billions": "02",
+      "tail": "11146025"
     },
     "lotto": {
-      "billions": "00",
+      "billions": "01",
       "tail": "00000000"
+    }
+  },
+  "jackpot_alerts": {
+    "power": {
+      "status": "ok",
+      "amount": 211146025,
+      "display_amount": 211146025,
+      "floor_amount": 200000000,
+      "floor_applied": false,
+      "message": ""
+    },
+    "lotto": {
+      "status": "low",
+      "amount": 19870285,
+      "display_amount": 100000000,
+      "floor_amount": 100000000,
+      "floor_applied": true,
+      "message": "官方當期金額（19,870,285 元）低於警示門檻（30,000,000 元）（前台已自動以保底 100,000,000 元顯示，實際以台彩公告為準）"
     }
   },
   "draws": {
     "power": {
-      "period": "115000001",
-      "date": "2026-12-19",
+      "record_key": "power:115000103",
+      "period": "115000103",
+      "date": "2026-12-24",
       "numbers": [
-        "01",
-        "02",
-        "03",
-        "04",
         "05",
-        "06"
+        "08",
+        "13",
+        "15",
+        "19",
+        "24"
       ],
-      "special": "01"
+      "numbers_sort": [
+        "05",
+        "08",
+        "13",
+        "15",
+        "19",
+        "24"
+      ],
+      "numbers_draw": [
+        "15",
+        "08",
+        "19",
+        "05",
+        "24",
+        "13"
+      ],
+      "special": "01",
+      "status": "official",
+      "source": "official",
+      "auto_check_paused": false,
+      "conflict_rounds": 0,
+      "conflict_payload": null
     },
     "lotto": {
-      "period": "115000001",
-      "date": "2026-12-19",
+      "record_key": "lotto:115000117",
+      "period": "115000117",
+      "date": "2026-12-25",
       "numbers": [
-        "01",
-        "02",
-        "03",
-        "04",
-        "05",
-        "06"
+        "07",
+        "09",
+        "13",
+        "20",
+        "32",
+        "43"
       ],
-      "special": "01"
+      "numbers_sort": [
+        "07",
+        "09",
+        "13",
+        "20",
+        "32",
+        "43"
+      ],
+      "numbers_draw": [
+        "20",
+        "09",
+        "13",
+        "43",
+        "32",
+        "07"
+      ],
+      "special": "37",
+      "status": "official",
+      "source": "official",
+      "auto_check_paused": false,
+      "conflict_rounds": 0,
+      "conflict_payload": null
     },
     "star3": {
-      "period": "115000001",
-      "date": "2026-12-19",
+      "record_key": "star3:115000312",
+      "period": "115000312",
+      "date": "2026-12-26",
       "numbers": [
-        "0",
-        "0",
-        "0"
-      ]
+        "8",
+        "5",
+        "6"
+      ],
+      "numbers_sort": [
+        "8",
+        "5",
+        "6"
+      ],
+      "numbers_draw": [
+        "8",
+        "5",
+        "6"
+      ],
+      "status": "official",
+      "source": "official",
+      "auto_check_paused": false,
+      "conflict_rounds": 0,
+      "conflict_payload": null
     },
     "star4": {
-      "period": "115000001",
-      "date": "2026-12-19",
+      "record_key": "star4:115000312",
+      "period": "115000312",
+      "date": "2026-12-26",
       "numbers": [
         "0",
+        "3",
         "0",
+        "2"
+      ],
+      "numbers_sort": [
         "0",
-        "0"
-      ]
+        "3",
+        "0",
+        "2"
+      ],
+      "numbers_draw": [
+        "0",
+        "3",
+        "0",
+        "2"
+      ],
+      "status": "official",
+      "source": "official",
+      "auto_check_paused": false,
+      "conflict_rounds": 0,
+      "conflict_payload": null
     },
     "daily539": {
-      "period": "115000001",
-      "date": "2026-12-19",
+      "record_key": "daily539:115000312",
+      "period": "115000312",
+      "date": "2026-12-26",
       "numbers": [
-        "11",
-        "18",
-        "23",
+        "07",
+        "25",
+        "27",
+        "30",
+        "34"
+      ],
+      "numbers_sort": [
+        "07",
+        "25",
+        "27",
+        "30",
+        "34"
+      ],
+      "numbers_draw": [
+        "25",
+        "07",
         "34",
-        "38"
-      ]
+        "30",
+        "27"
+      ],
+      "status": "official",
+      "source": "official",
+      "auto_check_paused": false,
+      "conflict_rounds": 0,
+      "conflict_payload": null
     }
   }
 }
