@@ -1,18 +1,18 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2026-12-26T23:59:12.480467+08:00",
-    "source_status": "stale_cache",
-    "last_error": "HTTP Error 403: Forbidden",
-    "next_expected_update": "2026-12-28T22:05:00+08:00",
-    "local_synced_at": "2026-12-27T10:39:29.233458+08:00"
+    "generated_at": "2026-12-29T12:19:15.856990+08:00",
+    "source_status": "ok",
+    "last_error": "",
+    "next_expected_update": "2026-12-29T22:05:00+08:00",
+    "local_synced_at": "2026-12-29T12:19:15.856990+08:00"
   },
-  "updated_at": "2026-12-26T23:59:12.480523+08:00",
+  "updated_at": "2026-12-29T12:19:15.856990+08:00",
   "source": "Taiwan Lottery Official API (TLCAPIWeB)",
   "jackpots": {
     "power": {
       "billions": "02",
-      "tail": "11146025"
+      "tail": "30024491"
     },
     "lotto": {
       "billions": "01",
@@ -22,8 +22,8 @@
   "jackpot_alerts": {
     "power": {
       "status": "ok",
-      "amount": 211146025,
-      "display_amount": 211146025,
+      "amount": 230024491,
+      "display_amount": 230024491,
       "floor_amount": 200000000,
       "floor_applied": false,
       "message": ""
@@ -39,34 +39,34 @@
   },
   "draws": {
     "power": {
-      "record_key": "power:115000103",
-      "period": "115000103",
-      "date": "2026-12-24",
+      "record_key": "power:115000104",
+      "period": "115000104",
+      "date": "2026-12-28",
       "numbers": [
-        "05",
-        "08",
-        "13",
-        "15",
+        "06",
+        "16",
         "19",
-        "24"
+        "23",
+        "28",
+        "36"
       ],
       "numbers_sort": [
-        "05",
-        "08",
-        "13",
-        "15",
+        "06",
+        "16",
         "19",
-        "24"
+        "23",
+        "28",
+        "36"
       ],
       "numbers_draw": [
-        "15",
-        "08",
+        "06",
+        "23",
+        "16",
+        "28",
         "19",
-        "05",
-        "24",
-        "13"
+        "36"
       ],
-      "special": "01",
+      "special": "05",
       "status": "official",
       "source": "official",
       "auto_check_paused": false,
@@ -109,23 +109,23 @@
       "conflict_payload": null
     },
     "star3": {
-      "record_key": "star3:115000312",
-      "period": "115000312",
-      "date": "2026-12-26",
+      "record_key": "star3:115000313",
+      "period": "115000313",
+      "date": "2026-12-28",
       "numbers": [
-        "8",
+        "3",
         "5",
-        "6"
+        "5"
       ],
       "numbers_sort": [
-        "8",
+        "3",
         "5",
-        "6"
+        "5"
       ],
       "numbers_draw": [
-        "8",
+        "3",
         "5",
-        "6"
+        "5"
       ],
       "status": "official",
       "source": "official",
@@ -134,25 +134,25 @@
       "conflict_payload": null
     },
     "star4": {
-      "record_key": "star4:115000312",
-      "period": "115000312",
-      "date": "2026-12-26",
+      "record_key": "star4:115000313",
+      "period": "115000313",
+      "date": "2026-12-28",
       "numbers": [
-        "0",
         "3",
-        "0",
+        "7",
+        "7",
         "2"
       ],
       "numbers_sort": [
-        "0",
         "3",
-        "0",
+        "7",
+        "7",
         "2"
       ],
       "numbers_draw": [
-        "0",
         "3",
-        "0",
+        "7",
+        "7",
         "2"
       ],
       "status": "official",
@@ -162,29 +162,29 @@
       "conflict_payload": null
     },
     "daily539": {
-      "record_key": "daily539:115000312",
-      "period": "115000312",
-      "date": "2026-12-26",
+      "record_key": "daily539:115000313",
+      "period": "115000313",
+      "date": "2026-12-28",
       "numbers": [
-        "07",
-        "25",
-        "27",
-        "30",
-        "34"
+        "04",
+        "10",
+        "22",
+        "24",
+        "38"
       ],
       "numbers_sort": [
-        "07",
-        "25",
-        "27",
-        "30",
-        "34"
+        "04",
+        "10",
+        "22",
+        "24",
+        "38"
       ],
       "numbers_draw": [
-        "25",
-        "07",
-        "34",
-        "30",
-        "27"
+        "38",
+        "24",
+        "22",
+        "04",
+        "10"
       ],
       "status": "official",
       "source": "official",
