@@ -1,10 +1,18 @@
 {
   "ok": true,
-  "stage": "official",
-  "source_status": "ok",
-  "checked_at": "2026-12-29T12:19:15.856990+08:00",
-  "last_success_at": "2026-12-29T12:19:15.856990+08:00",
-  "message": "台彩官方 TLCAPIWeB 連線正常，已原子寫入最新開獎資料。",
+  "partial_error": false,
+  "stage": "provisional",
+  "checked_at": "2026-12-29T20:42:25.722103+08:00",
+  "last_success_at": "2026-12-29T20:42:25.722103+08:00",
+  "message": "過渡輪詢完成：star3:provisional_single, star4:provisional_single, daily539:provisional_single",
   "raw_error": "",
-  "has_cache": true
+  "source_errors": [],
+  "has_cache": true,
+  "conflict_games": [],
+  "auto_check_paused": false,
+  "games": [
+    "star3:provisional_single",
+    "star4:provisional_single",
+    "daily539:provisional_single"
+  ]
 }
