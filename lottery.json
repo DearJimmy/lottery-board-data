@@ -1,14 +1,14 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2026-12-29T22:00:02.855905+08:00",
+    "generated_at": "2026-12-29T22:01:03.427560+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2026-12-29T22:05:00+08:00",
-    "local_synced_at": "2026-12-29T22:00:02.855905+08:00"
+    "local_synced_at": "2026-12-29T22:01:03.427560+08:00"
   },
-  "updated_at": "2026-12-29T22:00:02.855905+08:00",
-  "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
+  "updated_at": "2026-12-29T22:01:03.427621+08:00",
+  "source": "Taiwan Lottery Official API (TLCAPIWeB)",
   "jackpots": {
     "power": {
       "billions": "02",
@@ -29,12 +29,12 @@
       "message": ""
     },
     "lotto": {
-      "status": "low",
-      "amount": 19870285,
+      "status": "ok",
+      "amount": 40803189,
       "display_amount": 100000000,
       "floor_amount": 100000000,
       "floor_applied": true,
-      "message": "官方當期金額（19,870,285 元）低於警示門檻（30,000,000 元）（前台已自動以保底 100,000,000 元顯示，實際以台彩公告為準）"
+      "message": "官方當期金額（40,803,189 元）低於保底（前台已自動以保底 100,000,000 元顯示，實際以台彩公告為準）"
     }
   },
   "draws": {
@@ -76,8 +76,6 @@
     "lotto": {
       "record_key": "lotto:115000118",
       "period": "115000118",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2026-12-29",
       "numbers": [
         "06",
@@ -87,7 +85,6 @@
         "47",
         "48"
       ],
-      "numbers_draw": [],
       "numbers_sort": [
         "06",
         "11",
@@ -96,20 +93,31 @@
         "47",
         "48"
       ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "numbers_draw": [
+        "47",
+        "06",
+        "48",
+        "14",
+        "11",
+        "37"
+      ],
+      "special": "04",
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
-      "conflict_payload": null,
-      "special": "04"
+      "conflict_payload": null
     },
     "star3": {
       "record_key": "star3:115000314",
       "period": "115000314",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2026-12-29",
       "numbers": [
+        "1",
+        "0",
+        "8"
+      ],
+      "numbers_sort": [
         "1",
         "0",
         "8"
@@ -119,13 +127,8 @@
         "0",
         "8"
       ],
-      "numbers_sort": [
-        "1",
-        "0",
-        "8"
-      ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
@@ -133,10 +136,14 @@
     "star4": {
       "record_key": "star4:115000314",
       "period": "115000314",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2026-12-29",
       "numbers": [
+        "0",
+        "4",
+        "1",
+        "2"
+      ],
+      "numbers_sort": [
         "0",
         "4",
         "1",
@@ -148,14 +155,8 @@
         "1",
         "2"
       ],
-      "numbers_sort": [
-        "0",
-        "4",
-        "1",
-        "2"
-      ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
@@ -163,8 +164,6 @@
     "daily539": {
       "record_key": "daily539:115000314",
       "period": "115000314",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2026-12-29",
       "numbers": [
         "10",
@@ -173,7 +172,6 @@
         "16",
         "27"
       ],
-      "numbers_draw": [],
       "numbers_sort": [
         "10",
         "11",
@@ -181,8 +179,15 @@
         "16",
         "27"
       ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "numbers_draw": [
+        "27",
+        "16",
+        "11",
+        "10",
+        "14"
+      ],
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
