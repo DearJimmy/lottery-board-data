@@ -2,15 +2,17 @@
   "ok": true,
   "partial_error": false,
   "stage": "provisional",
-  "checked_at": "2026-12-30T20:41:01.981349+08:00",
-  "last_success_at": "2026-12-30T20:41:01.981349+08:00",
-  "message": "過渡輪詢完成：daily539:provisional_single",
+  "checked_at": "2026-12-30T20:43:02.020254+08:00",
+  "last_success_at": "2026-12-30T20:43:02.020254+08:00",
+  "message": "過渡輪詢完成：star3:provisional_single, star4:provisional_single, daily539:provisional_single",
   "raw_error": "",
   "source_errors": [],
   "has_cache": true,
   "conflict_games": [],
   "auto_check_paused": false,
   "games": [
+    "star3:provisional_single",
+    "star4:provisional_single",
     "daily539:provisional_single"
   ]
 }

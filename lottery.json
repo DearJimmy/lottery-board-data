@@ -1,13 +1,13 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2026-12-30T20:41:01.981349+08:00",
+    "generated_at": "2026-12-30T20:43:02.020254+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2026-12-30T22:05:00+08:00",
-    "local_synced_at": "2026-12-30T20:41:01.981349+08:00"
+    "local_synced_at": "2026-12-30T20:43:02.020254+08:00"
   },
-  "updated_at": "2026-12-30T20:41:01.981349+08:00",
+  "updated_at": "2026-12-30T20:43:02.020254+08:00",
   "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
   "jackpots": {
     "power": {
@@ -109,54 +109,58 @@
       "conflict_payload": null
     },
     "star3": {
-      "record_key": "star3:115000314",
-      "period": "115000314",
-      "date": "2026-12-29",
+      "record_key": "star3:115000315",
+      "period": "115000315",
+      "period_inferred": true,
+      "period_conflict": false,
+      "date": "2026-12-30",
       "numbers": [
-        "1",
-        "0",
-        "8"
-      ],
-      "numbers_sort": [
-        "1",
-        "0",
-        "8"
+        "5",
+        "7",
+        "5"
       ],
       "numbers_draw": [
-        "1",
-        "0",
-        "8"
+        "5",
+        "7",
+        "5"
       ],
-      "status": "official",
-      "source": "official",
+      "numbers_sort": [
+        "5",
+        "7",
+        "5"
+      ],
+      "status": "provisional_single",
+      "source": "pilio",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
     },
     "star4": {
-      "record_key": "star4:115000314",
-      "period": "115000314",
-      "date": "2026-12-29",
+      "record_key": "star4:115000315",
+      "period": "115000315",
+      "period_inferred": true,
+      "period_conflict": false,
+      "date": "2026-12-30",
       "numbers": [
-        "0",
-        "4",
+        "6",
         "1",
-        "2"
-      ],
-      "numbers_sort": [
-        "0",
-        "4",
-        "1",
-        "2"
+        "7",
+        "9"
       ],
       "numbers_draw": [
-        "0",
-        "4",
+        "6",
         "1",
-        "2"
+        "7",
+        "9"
       ],
-      "status": "official",
-      "source": "official",
+      "numbers_sort": [
+        "6",
+        "1",
+        "7",
+        "9"
+      ],
+      "status": "provisional_single",
+      "source": "pilio",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
