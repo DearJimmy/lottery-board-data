@@ -1,14 +1,14 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2026-12-30T20:51:02.654604+08:00",
+    "generated_at": "2026-12-30T23:00:08.590013+08:00",
     "source_status": "ok",
     "last_error": "",
-    "next_expected_update": "2026-12-30T22:05:00+08:00",
-    "local_synced_at": "2026-12-30T20:51:02.654604+08:00"
+    "next_expected_update": "2026-12-31T22:05:00+08:00",
+    "local_synced_at": "2026-12-30T23:00:08.590013+08:00"
   },
-  "updated_at": "2026-12-30T20:51:02.654604+08:00",
-  "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
+  "updated_at": "2026-12-30T23:00:08.590038+08:00",
+  "source": "Taiwan Lottery Official API (TLCAPIWeB)",
   "jackpots": {
     "power": {
       "billions": "02",
@@ -111,15 +111,8 @@
     "star3": {
       "record_key": "star3:115000315",
       "period": "115000315",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2026-12-30",
       "numbers": [
-        "5",
-        "7",
-        "5"
-      ],
-      "numbers_draw": [
         "5",
         "7",
         "5"
@@ -129,8 +122,13 @@
         "7",
         "5"
       ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "numbers_draw": [
+        "5",
+        "7",
+        "5"
+      ],
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
@@ -138,10 +136,14 @@
     "star4": {
       "record_key": "star4:115000315",
       "period": "115000315",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2026-12-30",
       "numbers": [
+        "6",
+        "1",
+        "7",
+        "9"
+      ],
+      "numbers_sort": [
         "6",
         "1",
         "7",
@@ -153,14 +155,8 @@
         "7",
         "9"
       ],
-      "numbers_sort": [
-        "6",
-        "1",
-        "7",
-        "9"
-      ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
@@ -168,8 +164,6 @@
     "daily539": {
       "record_key": "daily539:115000315",
       "period": "115000315",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2026-12-30",
       "numbers": [
         "12",
@@ -178,7 +172,6 @@
         "23",
         "26"
       ],
-      "numbers_draw": [],
       "numbers_sort": [
         "12",
         "17",
@@ -186,8 +179,15 @@
         "23",
         "26"
       ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "numbers_draw": [
+        "23",
+        "21",
+        "26",
+        "12",
+        "17"
+      ],
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
