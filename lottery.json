@@ -1,14 +1,14 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2026-12-29T23:00:03.633036+08:00",
+    "generated_at": "2026-12-30T20:35:01.990407+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2026-12-30T22:05:00+08:00",
-    "local_synced_at": "2026-12-29T23:00:03.633036+08:00"
+    "local_synced_at": "2026-12-30T20:35:01.990407+08:00"
   },
-  "updated_at": "2026-12-29T23:00:03.633114+08:00",
-  "source": "Taiwan Lottery Official API (TLCAPIWeB)",
+  "updated_at": "2026-12-30T20:35:01.990407+08:00",
+  "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
   "jackpots": {
     "power": {
       "billions": "02",
@@ -162,32 +162,28 @@
       "conflict_payload": null
     },
     "daily539": {
-      "record_key": "daily539:115000314",
-      "period": "115000314",
-      "date": "2026-12-29",
+      "record_key": "daily539:115000315",
+      "period": "115000315",
+      "period_inferred": true,
+      "period_conflict": false,
+      "date": "2026-12-30",
       "numbers": [
-        "10",
-        "11",
-        "14",
-        "16",
-        "27"
+        "12",
+        "17",
+        "21",
+        "23",
+        "26"
       ],
+      "numbers_draw": [],
       "numbers_sort": [
-        "10",
-        "11",
-        "14",
-        "16",
-        "27"
+        "12",
+        "17",
+        "21",
+        "23",
+        "26"
       ],
-      "numbers_draw": [
-        "27",
-        "16",
-        "11",
-        "10",
-        "14"
-      ],
-      "status": "official",
-      "source": "official",
+      "status": "provisional_single",
+      "source": "pilio",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
