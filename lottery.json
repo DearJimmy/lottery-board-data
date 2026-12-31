@@ -1,13 +1,13 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2026-12-31T20:49:02.548093+08:00",
+    "generated_at": "2026-12-31T20:51:02.526018+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2026-12-31T22:05:00+08:00",
-    "local_synced_at": "2026-12-31T20:49:02.548093+08:00"
+    "local_synced_at": "2026-12-31T20:51:02.526018+08:00"
   },
-  "updated_at": "2026-12-31T20:49:02.548093+08:00",
+  "updated_at": "2026-12-31T20:51:02.526018+08:00",
   "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
   "jackpots": {
     "power": {
@@ -39,39 +39,34 @@
   },
   "draws": {
     "power": {
-      "record_key": "power:115000104",
-      "period": "115000104",
-      "date": "2026-12-28",
+      "record_key": "power:115000105",
+      "period": "115000105",
+      "period_inferred": true,
+      "period_conflict": false,
+      "date": "2026-12-31",
       "numbers": [
-        "06",
-        "16",
-        "19",
-        "23",
-        "28",
-        "36"
+        "02",
+        "21",
+        "30",
+        "32",
+        "33",
+        "34"
       ],
+      "numbers_draw": [],
       "numbers_sort": [
-        "06",
-        "16",
-        "19",
-        "23",
-        "28",
-        "36"
+        "02",
+        "21",
+        "30",
+        "32",
+        "33",
+        "34"
       ],
-      "numbers_draw": [
-        "06",
-        "23",
-        "16",
-        "28",
-        "19",
-        "36"
-      ],
-      "special": "05",
-      "status": "official",
-      "source": "official",
+      "status": "provisional_single",
+      "source": "pilio",
       "auto_check_paused": false,
       "conflict_rounds": 0,
-      "conflict_payload": null
+      "conflict_payload": null,
+      "special": "08"
     },
     "lotto": {
       "record_key": "lotto:115000118",
