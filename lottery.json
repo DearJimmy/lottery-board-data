@@ -1,13 +1,13 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2026-12-31T22:07:04.145306+08:00",
+    "generated_at": "2026-12-31T22:09:02.925873+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2027-01-01T22:05:00+08:00",
-    "local_synced_at": "2026-12-31T22:07:04.145306+08:00"
+    "local_synced_at": "2026-12-31T22:09:02.925873+08:00"
   },
-  "updated_at": "2026-12-31T22:07:04.145330+08:00",
+  "updated_at": "2026-12-31T22:09:02.925914+08:00",
   "source": "Taiwan Lottery Official API (TLCAPIWeB)",
   "jackpots": {
     "power": {
