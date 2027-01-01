@@ -1,13 +1,13 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2027-01-01T21:45:02.043918+08:00",
+    "generated_at": "2027-01-01T21:50:02.361492+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2027-01-01T22:05:00+08:00",
-    "local_synced_at": "2027-01-01T21:45:02.043918+08:00"
+    "local_synced_at": "2027-01-01T21:50:02.361492+08:00"
   },
-  "updated_at": "2027-01-01T21:45:02.043918+08:00",
+  "updated_at": "2027-01-01T21:50:02.361492+08:00",
   "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
   "jackpots": {
     "power": {
