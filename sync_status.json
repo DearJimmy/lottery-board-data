@@ -1,12 +1,16 @@
 {
   "ok": true,
-  "stage": "official",
-  "checked_at": "2026-12-31T23:00:02.923041+08:00",
-  "last_success_at": "2026-12-31T23:00:03.316209+08:00",
-  "message": "台彩官方連線正常，已同步最新開獎資料。",
+  "partial_error": false,
+  "stage": "provisional",
+  "checked_at": "2027-01-01T20:35:02.172900+08:00",
+  "last_success_at": "2027-01-01T20:35:02.172900+08:00",
+  "message": "過渡輪詢完成：daily539:provisional_single",
   "raw_error": "",
+  "source_errors": [],
   "has_cache": true,
   "conflict_games": [],
   "auto_check_paused": false,
-  "overwritten_conflicts": 0
+  "games": [
+    "daily539:provisional_single"
+  ]
 }
