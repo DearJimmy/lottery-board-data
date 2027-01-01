@@ -1,13 +1,13 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2027-01-01T20:47:02.979186+08:00",
+    "generated_at": "2027-01-01T20:49:02.183105+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2027-01-01T22:05:00+08:00",
-    "local_synced_at": "2027-01-01T20:47:02.979186+08:00"
+    "local_synced_at": "2027-01-01T20:49:02.183105+08:00"
   },
-  "updated_at": "2027-01-01T20:47:02.979186+08:00",
+  "updated_at": "2027-01-01T20:49:02.183105+08:00",
   "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
   "jackpots": {
     "power": {
@@ -74,39 +74,34 @@
       "conflict_payload": null
     },
     "lotto": {
-      "record_key": "lotto:115000118",
-      "period": "115000118",
-      "date": "2026-12-29",
+      "record_key": "lotto:116000001",
+      "period": "116000001",
+      "period_inferred": true,
+      "period_conflict": false,
+      "date": "2027-01-01",
       "numbers": [
-        "06",
-        "11",
-        "14",
-        "37",
-        "47",
+        "04",
+        "19",
+        "34",
+        "36",
+        "42",
         "48"
       ],
+      "numbers_draw": [],
       "numbers_sort": [
-        "06",
-        "11",
-        "14",
-        "37",
-        "47",
+        "04",
+        "19",
+        "34",
+        "36",
+        "42",
         "48"
       ],
-      "numbers_draw": [
-        "47",
-        "06",
-        "48",
-        "14",
-        "11",
-        "37"
-      ],
-      "special": "04",
-      "status": "official",
-      "source": "official",
+      "status": "provisional_single",
+      "source": "pilio",
       "auto_check_paused": false,
       "conflict_rounds": 0,
-      "conflict_payload": null
+      "conflict_payload": null,
+      "special": "23"
     },
     "star3": {
       "record_key": "star3:116000001",
