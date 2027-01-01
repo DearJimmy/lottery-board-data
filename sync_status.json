@@ -1,8 +1,8 @@
 {
   "ok": true,
   "stage": "official",
-  "checked_at": "2027-01-01T22:15:02.646578+08:00",
-  "last_success_at": "2027-01-01T22:15:03.347379+08:00",
+  "checked_at": "2027-01-01T22:17:02.079417+08:00",
+  "last_success_at": "2027-01-01T22:17:04.155349+08:00",
   "message": "台彩官方連線正常，已同步最新開獎資料。",
   "raw_error": "",
   "has_cache": true,
