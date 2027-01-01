@@ -1,14 +1,14 @@
 {
   "meta": {
     "schema_version": "1.1.0",
-    "generated_at": "2027-01-01T22:00:02.160443+08:00",
+    "generated_at": "2027-01-01T22:01:03.080432+08:00",
     "source_status": "ok",
     "last_error": "",
     "next_expected_update": "2027-01-01T22:05:00+08:00",
-    "local_synced_at": "2027-01-01T22:00:02.160443+08:00"
+    "local_synced_at": "2027-01-01T22:01:03.080432+08:00"
   },
-  "updated_at": "2027-01-01T22:00:02.160443+08:00",
-  "source": "Provisional dual-poll (auzo.tw + pilio.idv.tw)",
+  "updated_at": "2027-01-01T22:01:03.080467+08:00",
+  "source": "Taiwan Lottery Official API (TLCAPIWeB)",
   "jackpots": {
     "power": {
       "billions": "02",
@@ -30,11 +30,11 @@
     },
     "lotto": {
       "status": "ok",
-      "amount": 40803189,
+      "amount": 64657392,
       "display_amount": 100000000,
       "floor_amount": 100000000,
       "floor_applied": true,
-      "message": "官方當期金額（40,803,189 元）低於保底（前台已自動以保底 100,000,000 元顯示，實際以台彩公告為準）"
+      "message": "官方當期金額（64,657,392 元）低於保底（前台已自動以保底 100,000,000 元顯示，實際以台彩公告為準）"
     }
   },
   "draws": {
@@ -76,8 +76,6 @@
     "lotto": {
       "record_key": "lotto:116000001",
       "period": "116000001",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2027-01-01",
       "numbers": [
         "04",
@@ -87,7 +85,6 @@
         "42",
         "48"
       ],
-      "numbers_draw": [],
       "numbers_sort": [
         "04",
         "19",
@@ -96,20 +93,31 @@
         "42",
         "48"
       ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "numbers_draw": [
+        "42",
+        "19",
+        "04",
+        "36",
+        "48",
+        "34"
+      ],
+      "special": "23",
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
-      "conflict_payload": null,
-      "special": "23"
+      "conflict_payload": null
     },
     "star3": {
       "record_key": "star3:116000001",
       "period": "116000001",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2027-01-01",
       "numbers": [
+        "7",
+        "7",
+        "4"
+      ],
+      "numbers_sort": [
         "7",
         "7",
         "4"
@@ -119,13 +127,8 @@
         "7",
         "4"
       ],
-      "numbers_sort": [
-        "7",
-        "7",
-        "4"
-      ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
@@ -133,10 +136,14 @@
     "star4": {
       "record_key": "star4:116000001",
       "period": "116000001",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2027-01-01",
       "numbers": [
+        "6",
+        "9",
+        "9",
+        "8"
+      ],
+      "numbers_sort": [
         "6",
         "9",
         "9",
@@ -148,14 +155,8 @@
         "9",
         "8"
       ],
-      "numbers_sort": [
-        "6",
-        "9",
-        "9",
-        "8"
-      ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
@@ -163,8 +164,6 @@
     "daily539": {
       "record_key": "daily539:116000001",
       "period": "116000001",
-      "period_inferred": true,
-      "period_conflict": false,
       "date": "2027-01-01",
       "numbers": [
         "03",
@@ -173,7 +172,6 @@
         "19",
         "38"
       ],
-      "numbers_draw": [],
       "numbers_sort": [
         "03",
         "05",
@@ -181,8 +179,15 @@
         "19",
         "38"
       ],
-      "status": "provisional_single",
-      "source": "pilio",
+      "numbers_draw": [
+        "38",
+        "05",
+        "03",
+        "19",
+        "14"
+      ],
+      "status": "official",
+      "source": "official",
       "auto_check_paused": false,
       "conflict_rounds": 0,
       "conflict_payload": null
